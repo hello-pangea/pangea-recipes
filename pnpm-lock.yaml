@@ -290,9 +290,6 @@ importers:
       turndown:
         specifier: ^7.2.5
         version: 7.2.5
-      user-agents:
-        specifier: ^2.1.258
-        version: 2.1.258
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -6207,10 +6204,6 @@ packages:
     resolution: {integrity: sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A==}
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-
-  user-agents@2.1.258:
-    resolution: {integrity: sha512-7nudLXq834w45U9YWo8Kb8U+duLuDxg+sMfsRPva3wbOL/lJ0VtQik84+xU1Cb1H7L7KI9MbHW1W70MGzaOcYw==}
-    engines: {node: '>=18'}
 
   valibot@1.4.2:
     resolution: {integrity: sha512-gjdCvJ6d3RyHAneqxMYMW9QMCwYMb3jpOO0IyHZV1bnRHFBHrX3VkIILt5XYR0WhwHiH7Mty8ovuPZ/O3gamrg==}
@@ -12439,8 +12432,6 @@ snapshots:
   use-sync-external-store@1.7.0(react@19.3.1):
     dependencies:
       react: 19.3.1
-
-  user-agents@2.1.258: {}
 
   valibot@1.4.2(typescript@7.0.2):
     optionalDependencies:

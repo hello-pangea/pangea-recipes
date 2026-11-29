@@ -3,7 +3,7 @@ import { zodTextFormat } from 'openai/helpers/zod';
 import { type BrowserContext, type Page } from 'playwright-chromium';
 import TurndownService from 'turndown';
 import { z } from 'zod';
-import { getBrowserContext } from '#/lib/browser.ts';
+import { getBrowserContext, gotoPage } from '#/lib/browser.ts';
 import { openAi } from '#/lib/openAi.ts';
 
 const turndownService = new TurndownService();
@@ -32,7 +32,7 @@ async function processWebsite(data: { urlString: string; browserContext: Browser
   const websitePage = await browserContext.newPage();
 
   try {
-    await websitePage.goto(urlOrigin, {
+    await gotoPage(websitePage, urlOrigin, {
       waitUntil: 'domcontentloaded',
     });
 
@@ -130,7 +130,7 @@ export async function getLlmImportRecipe(urlString: string) {
   let recipeMarkdown: string;
 
   try {
-    await recipePage.goto(urlString);
+    await gotoPage(recipePage, urlString);
 
     recipeMarkdown = await getRecipeMarkdown(recipePage);
   } finally {
