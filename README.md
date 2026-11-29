@@ -60,7 +60,7 @@ cd pangea-recipes
 corepack enable
 pnpm install
 # Setup your .env files
-pnpm dx # Start Postgres (requires Docker)
+pnpm dev:setup # Start Postgres (requires Docker)
 pnpm dev # Start the app
 ```
 

@@ -16,7 +16,7 @@
     "db:nuke": "turbo run db:nuke",
     "db:studio": "pnpm run -F=database db:studio",
     "dev": "turbo run dev",
-    "dx": "turbo run dx",
+    "dev:setup": "pnpm db:generate && pnpm --filter @repo/database db:setup && pnpm --filter @repo/database db:seed",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",

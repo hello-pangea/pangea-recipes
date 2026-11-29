@@ -2,7 +2,6 @@ name: 'pangea-recipes'
 
 services:
   postgres:
-    container_name: postgres
     image: postgres:18-trixie
     restart: always
     environment:
@@ -10,7 +9,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: pangearecipes
     ports:
-      - '5432:5432'
+      - '5433:5432'
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
@@ -25,7 +24,6 @@ services:
         condition: service_healthy
 
   web:
-    container_name: web
     build:
       context: .
       dockerfile: ./apps/web/Dockerfile
@@ -34,7 +32,6 @@ services:
       - '3000:3000'
 
   api:
-    container_name: api
     build:
       context: .
       dockerfile: ./apps/api/api.Dockerfile

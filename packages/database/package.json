@@ -9,15 +9,15 @@
     "prebuild": "pnpm db:generate",
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist && rm -rf prisma/generated",
     "db:deploy": "prisma migrate deploy",
-    "db:generate": "prisma generate --no-hints && prisma format",
-    "db:migrate": "prisma migrate dev --skip-generate",
+    "db:format": "prisma format",
+    "db:generate": "prisma generate --no-hints",
+    "db:migrate": "prisma migrate dev",
     "db:nuke": "docker compose down --volumes --remove-orphans",
     "db:reset": "prisma migrate reset",
     "db:seed": "node --env-file=.env src/seed.ts",
-    "db:setup": "run-s db:up db:deploy db:seed",
+    "db:setup": "pnpm run db:up && pnpm run db:deploy",
     "db:studio": "prisma studio",
-    "db:up": "docker compose up -d postgres postgres_is_ready",
-    "dx": "pnpm db:setup"
+    "db:up": "docker compose up -d postgres postgres_is_ready"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

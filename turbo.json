@@ -17,9 +17,6 @@
     "test": {
       "dependsOn": []
     },
-    "dx": {
-      "cache": false
-    },
     "db:generate": {},
     "//#format:check": {},
     "//#lint": {},

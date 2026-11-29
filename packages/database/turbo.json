@@ -20,9 +20,6 @@
     },
     "db:deploy": {
       "cache": false
-    },
-    "dx": {
-      "cache": false
     }
   }
 }
