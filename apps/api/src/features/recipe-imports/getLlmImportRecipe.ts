@@ -3,8 +3,8 @@ import { zodTextFormat } from 'openai/helpers/zod';
 import { type BrowserContext, type Page } from 'playwright-chromium';
 import TurndownService from 'turndown';
 import { z } from 'zod';
-import { getBrowserContext, gotoPage } from '#/lib/browser.ts';
-import { openAi } from '#/lib/openAi.ts';
+import { getBrowserContext, gotoPage } from '#/integrations/browser.ts';
+import { openAi } from '#/integrations/open-ai.ts';
 
 const turndownService = new TurndownService();
 turndownService.remove('script');

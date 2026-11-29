@@ -1,4 +1,4 @@
-export * from './common/emptyStrings.ts';
+export * from './contracts/empty-strings.ts';
 export * from './common/fractions.ts';
 export * from './common/stepSnapped.ts';
 export * from './common/tag.ts';

@@ -1,8 +1,7 @@
 import openApi from '@fastify/swagger';
 import { jsonSchemaTransform, jsonSchemaTransformObject } from '@fastify/type-provider-zod';
 import fastifyPlugin from 'fastify-plugin';
-import { auth } from '#/features/auth/betterAuth.ts';
-import { config } from '../config/config.ts';
+import { config } from '#/config/config.ts';
 
 export const customOpenApi = fastifyPlugin(async (fastify) => {
   // -
@@ -10,7 +9,7 @@ export const customOpenApi = fastifyPlugin(async (fastify) => {
   // Change their tag to 'Auth' instead of the their default 'Default'
   // -
 
-  const authOpenAPISchema = await auth.api.generateOpenAPISchema();
+  const authOpenAPISchema = await fastify.services.auth.api.generateOpenAPISchema();
   Object.keys(authOpenAPISchema.paths).forEach((path) => {
     if (authOpenAPISchema.paths[path]?.post) {
       authOpenAPISchema.paths[path].post.tags = ['Auth'];

@@ -11,7 +11,7 @@ export default function setupIntegrationDatabase() {
 
   execFileSync('pnpm', ['--filter', '@repo/database', 'db:deploy'], {
     cwd: repositoryRoot,
-    env: { ...process.env, PG_DATABASE_URL: testDatabase.toString() } as NodeJS.ProcessEnv,
+    env: { ...process.env, PG_DATABASE_URL: testDatabase.toString() },
     stdio: 'inherit',
   });
 }

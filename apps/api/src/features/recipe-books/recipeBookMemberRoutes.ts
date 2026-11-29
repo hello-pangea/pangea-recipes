@@ -7,8 +7,8 @@ import {
   inviteMembersToRecipeBookContract,
 } from '@repo/features/recipe-books';
 import { config } from '#/config/config.ts';
-import { emailSender } from '#/lib/resend.ts';
-import { verifySession } from '../auth/verifySession.ts';
+import { verifySession } from '#/features/auth/verify-session.ts';
+import { emailSender } from '#/integrations/email.ts';
 
 const routeTag = 'Recipe books';
 

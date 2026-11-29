@@ -53,16 +53,16 @@ const storageEnvHint = 'the CLOUDFLARE_* and *_BUCKET_* variables';
 
 const storageSettings = readStorageSettings();
 
-const storage =
+const settings =
   storageSettings ?? createUnconfiguredProvider('Image storage (Cloudflare R2)', storageEnvHint);
 
 export const s3Client = storageSettings
   ? new S3Client({
       region: 'auto',
-      endpoint: `https://${storage.accountId}.r2.cloudflarestorage.com`,
+      endpoint: `https://${settings.accountId}.r2.cloudflarestorage.com`,
       credentials: {
-        accessKeyId: storage.accessKeyId,
-        secretAccessKey: storage.secretAccessKey,
+        accessKeyId: settings.accessKeyId,
+        secretAccessKey: settings.secretAccessKey,
       },
     })
   : createUnconfiguredProvider('Image storage (Cloudflare R2)', storageEnvHint);
@@ -74,7 +74,7 @@ export function uploadFile(data: {
   public?: boolean;
 }) {
   const uploadParams: PutObjectCommandInput = {
-    Bucket: data.public ? storage.publicBucketName : storage.privateBucketName,
+    Bucket: data.public ? settings.publicBucketName : settings.privateBucketName,
     Key: data.key,
     Body: data.buffer,
     ContentType: data.mimeType,
@@ -87,7 +87,7 @@ export function uploadFile(data: {
 
 export async function getFileUrl(data: { key: string; public: boolean }) {
   if (data.public) {
-    return `https://${storage.publicBucketDomain}/${data.key}`;
+    return `https://${settings.publicBucketDomain}/${data.key}`;
   }
 
   const twoDays = 2 * 24 * 60 * 60; // 2 days in seconds
@@ -95,9 +95,13 @@ export async function getFileUrl(data: { key: string; public: boolean }) {
   return getSignedUrl(
     s3Client,
     new GetObjectCommand({
-      Bucket: storage.privateBucketName,
+      Bucket: settings.privateBucketName,
       Key: data.key,
     }),
     { expiresIn: twoDays, signingDate: startOfToday() },
   );
 }
+
+export const storage = { uploadFile, getFileUrl };
+
+export type Storage = typeof storage;

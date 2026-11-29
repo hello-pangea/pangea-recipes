@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { z } from 'zod';
-import { authRoutes } from '#/features/auth/authRoutes.ts';
+import { authRoutes } from '#/features/auth/auth-routes.ts';
 import { canonicalIngredientRoutes } from '#/features/canonical-ingredients/canonicalIngredientRoutes.ts';
 import { imageRoutes } from '#/features/images/imageRoutes.ts';
 import { profileRoutes } from '#/features/profiles/profileRoutes.ts';

@@ -4,9 +4,18 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/contracts/zod-registry.ts",
+    "./src/contracts/index.ts",
+    "./src/lib/noContent.ts"
+  ],
   "exports": {
     ".": "./src/index.ts",
+    "./contracts": "./src/contracts/index.ts",
+    "./client": "./src/client/index.ts",
+    "./dev": "./src/dev/index.ts",
+    "./*/contracts": "./src/*/contracts/index.ts",
+    "./*/client": "./src/*/client/index.ts",
     "./*": "./src/*/index.ts"
   },
   "scripts": {

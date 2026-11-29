@@ -1,7 +1,7 @@
 import { Prisma, prisma } from '@repo/database';
 import type { createRecipeContract } from '@repo/features/recipes';
 import type z from 'zod';
-import { omitUndefined } from '../../lib/omitUndefined.ts';
+import { omitUndefined } from '#/lib/omit-undefined.ts';
 import { recipeInclude } from './recipeDtoUtils.ts';
 
 export async function createRecipe(

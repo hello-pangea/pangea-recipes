@@ -6,8 +6,8 @@ import {
   listRecipeImportsContract,
 } from '@repo/features/recipe-imports';
 import * as Sentry from '@sentry/node';
+import { verifySession } from '#/features/auth/verify-session.ts';
 import { ApiError } from '#/lib/ApiError.ts';
-import { verifySession } from '../auth/verifySession.ts';
 import { createRecipe } from '../recipes/recipeRepo.ts';
 import { getLlmImportRecipe } from './getLlmImportRecipe.ts';
 import { isValidHttpUrl } from './isValidHttpUrl.ts';

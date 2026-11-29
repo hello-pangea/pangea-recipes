@@ -7,8 +7,8 @@ import {
   listRecipeBookRequestsContract,
   requestAccessToRecipeBookContract,
 } from '@repo/features/recipe-book-requests';
-import { emailSender } from '#/lib/resend.ts';
-import { verifySession } from '../auth/verifySession.ts';
+import { verifySession } from '#/features/auth/verify-session.ts';
+import { emailSender } from '#/integrations/email.ts';
 
 const routeTag = 'Recipe book requests';
 

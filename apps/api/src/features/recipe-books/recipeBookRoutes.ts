@@ -7,8 +7,8 @@ import {
   listRecipeBooksContract,
   updateRecipeBookContract,
 } from '@repo/features/recipe-books';
+import { verifySession } from '#/features/auth/verify-session.ts';
 import { ApiError } from '../../lib/ApiError.ts';
-import { verifySession } from '../auth/verifySession.ts';
 import { mapToRecipeBookDto, recipeBookInclude } from './recipeBookDtoUtils.ts';
 import { recipeBookMemberRoutes } from './recipeBookMemberRoutes.ts';
 import { recipeBookRecipeRoutes } from './recipeBookRecipeRoutes.ts';

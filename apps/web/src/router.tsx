@@ -1,17 +1,18 @@
-import { updateApiOptions } from '@repo/features';
+import { updateApiOptions as updateLegacyApiOptions } from '@repo/features';
+import { updateApiOptions } from '@repo/features/client';
 import { QueryClient } from '@tanstack/react-query';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
-import { HTTPError } from 'ky';
 import { NotFoundPage } from './components/NotFoundPage';
 import { config } from './config/config';
+import { createQueryRetryOptions } from './lib/query-retry';
 import { routeTree } from './routeTree.gen';
 import { getServerHeaders } from './utils/getServerHeaders';
 
 export function getRouter() {
   const isBrowser = typeof window !== 'undefined';
 
-  updateApiOptions({
+  const apiOptions = {
     prefix: config.VITE_API_URL,
     hooks: {
       beforeRequest: [
@@ -28,23 +29,14 @@ export function getRouter() {
         },
       ],
     },
-  });
+  } satisfies Parameters<typeof updateApiOptions>[0];
+
+  updateApiOptions(apiOptions);
+  // Transitional: features not yet on @repo/features/<feature>/client use the legacy instance.
+  updateLegacyApiOptions(apiOptions);
 
   const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: (failureCount, error) => {
-          if (
-            error instanceof HTTPError &&
-            (error.response.status === 403 || error.response.status === 401)
-          ) {
-            return false;
-          }
-
-          return failureCount < 3;
-        },
-      },
-    },
+    defaultOptions: createQueryRetryOptions(isBrowser),
   });
 
   const router = createTanStackRouter({

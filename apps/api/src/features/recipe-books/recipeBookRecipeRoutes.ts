@@ -4,7 +4,7 @@ import {
   addRecipeToRecipeBookContract,
   removeRecipeFromRecipeBookContract,
 } from '@repo/features/recipe-books';
-import { verifySession } from '../auth/verifySession.ts';
+import { verifySession } from '#/features/auth/verify-session.ts';
 import { mapToRecipeBookDto, recipeBookInclude } from './recipeBookDtoUtils.ts';
 
 const routeTag = 'Recipe books';

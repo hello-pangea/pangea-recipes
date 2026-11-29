@@ -1,11 +1,12 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
-import { auth } from './betterAuth.ts';
 
 // Docs for better-auth integration with Fastify:
 // https://www.better-auth.com/docs/integrations/fastify
 
 // oxlint-disable-next-line typescript/require-await
 export const authRoutes: FastifyPluginAsyncZod = async function (fastify) {
+  const { auth } = fastify.services;
+
   fastify.route({
     method: ['GET', 'POST'],
     url: '/auth/*',
@@ -40,12 +41,8 @@ export const authRoutes: FastifyPluginAsyncZod = async function (fastify) {
         });
         reply.send(response.body ? await response.text() : null);
       } catch (error: unknown) {
-        // @ts-expect-error error handling
-        fastify.log.error('Authentication Error:', error);
-        reply.status(500).send({
-          error: 'Internal authentication error',
-          code: 'AUTH_FAILURE',
-        });
+        // The security error handler logs it and answers with the problem envelope.
+        throw new Error('Authentication request failed', { cause: error });
       }
     },
   });

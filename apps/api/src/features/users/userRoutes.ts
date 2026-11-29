@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { prisma } from '@repo/database';
 import { getSignedInUserContract, getUserContract, updateUserContract } from '@repo/features/users';
-import { verifySession } from '../auth/verifySession.ts';
+import { verifySession } from '#/features/auth/verify-session.ts';
 
 const routeTag = 'Users';
 

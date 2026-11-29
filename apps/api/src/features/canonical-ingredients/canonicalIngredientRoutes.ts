@@ -8,9 +8,9 @@ import {
   updateCanonicalIngredientContract,
   type CanonicalIngredient,
 } from '@repo/features/canonical-ingredients';
-import { getFileUrl } from '../../lib/s3.ts';
-import { verifyIsAdmin } from '../auth/verifyIsAdmin.ts';
-import { verifySession } from '../auth/verifySession.ts';
+import { verifyIsAdmin } from '#/features/auth/verify-is-admin.ts';
+import { verifySession } from '#/features/auth/verify-session.ts';
+import { getFileUrl } from '#/integrations/storage.ts';
 
 const routeTag = 'Canonical ingredients';
 

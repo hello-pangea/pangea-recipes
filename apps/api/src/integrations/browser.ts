@@ -206,3 +206,5 @@ export const gotoPage = async (
 
   return documentResponse;
 };
+
+export const browserService = { getBrowserContext, gotoPage, shutdownBrowser };

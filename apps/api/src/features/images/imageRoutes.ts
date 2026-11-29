@@ -2,9 +2,9 @@ import multipart, { type MultipartFile } from '@fastify/multipart';
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { prisma } from '@repo/database';
 import { z } from 'zod';
-import { getFileUrl, uploadFile } from '../../lib/s3.ts';
-import { verifyIsAdmin } from '../auth/verifyIsAdmin.ts';
-import { verifySession } from '../auth/verifySession.ts';
+import { verifyIsAdmin } from '#/features/auth/verify-is-admin.ts';
+import { verifySession } from '#/features/auth/verify-session.ts';
+import { getFileUrl, uploadFile } from '#/integrations/storage.ts';
 import { processAndUploadImage } from './processAndUploadImage.ts';
 
 const routeTag = 'Images';

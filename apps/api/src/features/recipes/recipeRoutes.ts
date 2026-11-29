@@ -9,10 +9,10 @@ import {
   listRecipesContract,
   updateRecipeContract,
 } from '@repo/features/recipes';
+import { verifySession } from '#/features/auth/verify-session.ts';
+import { getFileUrl } from '#/integrations/storage.ts';
+import { omitUndefined } from '#/lib/omit-undefined.ts';
 import { ApiError } from '../../lib/ApiError.ts';
-import { omitUndefined } from '../../lib/omitUndefined.ts';
-import { getFileUrl } from '../../lib/s3.ts';
-import { verifySession } from '../auth/verifySession.ts';
 import { mapToRecipeDto, recipeInclude } from './recipeDtoUtils.ts';
 import { createRecipe } from './recipeRepo.ts';
 import { updateIngredientGroups } from './updateIngredientGroups.ts';

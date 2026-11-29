@@ -1,7 +1,7 @@
 import { type Prisma } from '@repo/database';
 import { updateRecipeContract } from '@repo/features/recipes';
 import type z from 'zod';
-import { omitUndefined } from '../../lib/omitUndefined.ts';
+import { omitUndefined } from '#/lib/omit-undefined.ts';
 
 export async function updateIngredientGroups(data: {
   tx: Prisma.TransactionClient;
