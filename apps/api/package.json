@@ -10,6 +10,7 @@
   "exports": "./src/index.ts",
   "scripts": {
     "clean": "rm -rf .turbo dist coverage coverage-integration",
+    "db:seed": "node --env-file=.env src/scripts/seed-development.ts",
     "dev": "node --watch --env-file=.env --import ./src/instrument.ts src/index.ts",
     "start": "node --env-file=.env --import ./src/instrument.ts src/index.ts",
     "smoke:routes": "node --eval \"await import('./src/server/routes.ts')\""

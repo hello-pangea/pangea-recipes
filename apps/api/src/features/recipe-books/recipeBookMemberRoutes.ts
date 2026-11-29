@@ -7,7 +7,7 @@ import {
   inviteMembersToRecipeBookContract,
 } from '@repo/features/recipe-books';
 import { config } from '#/config/config.ts';
-import { resend } from '#/lib/resend.ts';
+import { emailSender } from '#/lib/resend.ts';
 import { verifySession } from '../auth/verifySession.ts';
 
 const routeTag = 'Recipe books';
@@ -62,7 +62,7 @@ export const recipeBookMemberRoutes: FastifyPluginAsyncZod = async function (fas
             : `https://pangearecipes.com/sign-up`;
 
         for (const email of emailsWithNoUser) {
-          await resend.emails.send({
+          await emailSender.send({
             from: 'Pangea Recipes <invites@notify.pangearecipes.com>',
             to: email,
             subject: `You've been invited to join a recipe book on Pangea Recipes`,

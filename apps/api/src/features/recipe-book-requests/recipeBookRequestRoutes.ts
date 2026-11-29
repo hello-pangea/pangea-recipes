@@ -7,7 +7,7 @@ import {
   listRecipeBookRequestsContract,
   requestAccessToRecipeBookContract,
 } from '@repo/features/recipe-book-requests';
-import { resend } from '#/lib/resend.ts';
+import { emailSender } from '#/lib/resend.ts';
 import { verifySession } from '../auth/verifySession.ts';
 
 const routeTag = 'Recipe book requests';
@@ -84,7 +84,7 @@ export const recipeBookRequestRoutes: FastifyPluginAsyncZod = async function (fa
 
       if (recipeBookOwners.length > 0) {
         for (const owner of recipeBookOwners) {
-          await resend.emails.send({
+          await emailSender.send({
             from: 'Pangea Recipes <invites@notify.pangearecipes.com>',
             to: owner.user.email,
             subject: `Share request for recipe book`,

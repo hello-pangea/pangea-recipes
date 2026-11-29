@@ -4,7 +4,7 @@
   "tasks": {
     "build": {
       "outputs": [".nitro/**", ".tanstack/**", ".vercel/**", ".output/**"],
-      "env": ["PROD", "VITE_*"]
+      "env": ["DEV", "PROD", "VITE_*"]
     },
     "test:e2e": {
       "dependsOn": ["$TURBO_EXTENDS$", "@repo/email#build", "@repo/database#db:generate"]

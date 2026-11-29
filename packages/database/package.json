@@ -13,7 +13,6 @@
     "db:migrate": "prisma migrate dev",
     "db:nuke": "docker compose down --volumes --remove-orphans",
     "db:reset": "prisma migrate reset",
-    "db:seed": "node --env-file=.env src/seed.ts",
     "db:setup": "pnpm run db:up && pnpm run db:deploy",
     "db:studio": "prisma studio",
     "db:up": "docker compose up -d postgres postgres_is_ready"

@@ -1,4 +1,4 @@
-import { Prisma } from '../index.ts';
+import type { Prisma } from '@repo/database';
 
 export const canonicalIngredients: Prisma.CanonicalIngredientCreateInput[] = [
   {

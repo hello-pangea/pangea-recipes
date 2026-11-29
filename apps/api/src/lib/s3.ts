@@ -6,16 +6,66 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { startOfToday } from 'date-fns';
-import { config } from '../config/config.ts';
+import { config } from '#/config/config.ts';
+import { createUnconfiguredProvider } from '#/lib/unconfigured-provider.ts';
 
-export const s3Client = new S3Client({
-  region: 'auto',
-  endpoint: `https://${config.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-  credentials: {
-    accessKeyId: config.CLOUDFLARE_R2_ACCESS_KEY_ID,
-    secretAccessKey: config.CLOUDFLARE_R2_SECRET_ACCESS_KEY,
-  },
-});
+interface StorageSettings {
+  accountId: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  publicBucketName: string;
+  publicBucketDomain: string;
+  privateBucketName: string;
+}
+
+function readStorageSettings(): StorageSettings | undefined {
+  const {
+    CLOUDFLARE_ACCOUNT_ID,
+    CLOUDFLARE_R2_ACCESS_KEY_ID,
+    CLOUDFLARE_R2_SECRET_ACCESS_KEY,
+    PUBLIC_BUCKET_NAME,
+    PUBLIC_BUCKET_DOMAIN,
+    PRIVATE_BUCKET_NAME,
+  } = config;
+
+  if (
+    !CLOUDFLARE_ACCOUNT_ID ||
+    !CLOUDFLARE_R2_ACCESS_KEY_ID ||
+    !CLOUDFLARE_R2_SECRET_ACCESS_KEY ||
+    !PUBLIC_BUCKET_NAME ||
+    !PUBLIC_BUCKET_DOMAIN ||
+    !PRIVATE_BUCKET_NAME
+  ) {
+    return undefined;
+  }
+
+  return {
+    accountId: CLOUDFLARE_ACCOUNT_ID,
+    accessKeyId: CLOUDFLARE_R2_ACCESS_KEY_ID,
+    secretAccessKey: CLOUDFLARE_R2_SECRET_ACCESS_KEY,
+    publicBucketName: PUBLIC_BUCKET_NAME,
+    publicBucketDomain: PUBLIC_BUCKET_DOMAIN,
+    privateBucketName: PRIVATE_BUCKET_NAME,
+  };
+}
+
+const storageEnvHint = 'the CLOUDFLARE_* and *_BUCKET_* variables';
+
+const storageSettings = readStorageSettings();
+
+const storage =
+  storageSettings ?? createUnconfiguredProvider('Image storage (Cloudflare R2)', storageEnvHint);
+
+export const s3Client = storageSettings
+  ? new S3Client({
+      region: 'auto',
+      endpoint: `https://${storage.accountId}.r2.cloudflarestorage.com`,
+      credentials: {
+        accessKeyId: storage.accessKeyId,
+        secretAccessKey: storage.secretAccessKey,
+      },
+    })
+  : createUnconfiguredProvider('Image storage (Cloudflare R2)', storageEnvHint);
 
 export function uploadFile(data: {
   key: string;
@@ -24,7 +74,7 @@ export function uploadFile(data: {
   public?: boolean;
 }) {
   const uploadParams: PutObjectCommandInput = {
-    Bucket: data.public ? config.PUBLIC_BUCKET_NAME : config.PRIVATE_BUCKET_NAME,
+    Bucket: data.public ? storage.publicBucketName : storage.privateBucketName,
     Key: data.key,
     Body: data.buffer,
     ContentType: data.mimeType,
@@ -37,7 +87,7 @@ export function uploadFile(data: {
 
 export async function getFileUrl(data: { key: string; public: boolean }) {
   if (data.public) {
-    return `https://${config.PUBLIC_BUCKET_DOMAIN}/${data.key}`;
+    return `https://${storage.publicBucketDomain}/${data.key}`;
   }
 
   const twoDays = 2 * 24 * 60 * 60; // 2 days in seconds
@@ -45,7 +95,7 @@ export async function getFileUrl(data: { key: string; public: boolean }) {
   return getSignedUrl(
     s3Client,
     new GetObjectCommand({
-      Bucket: config.PRIVATE_BUCKET_NAME,
+      Bucket: storage.privateBucketName,
       Key: data.key,
     }),
     { expiresIn: twoDays, signingDate: startOfToday() },

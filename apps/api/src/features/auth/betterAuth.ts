@@ -4,7 +4,7 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { openAPI } from 'better-auth/plugins';
 import { config } from '#/config/config.ts';
-import { resend } from '#/lib/resend.ts';
+import { emailSender } from '#/lib/resend.ts';
 import { claimRecipeBookInvites } from '../users/userUtils.ts';
 
 export const auth = betterAuth({
@@ -12,7 +12,7 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     sendResetPassword: async ({ user, url }) => {
-      await resend.emails.send({
+      await emailSender.send({
         from: 'Pangea Recipes <auth@notify.pangearecipes.com>',
         to: user.email,
         subject: `Reset your password`,
@@ -25,7 +25,7 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendVerificationEmail: async ({ url, user }) => {
-      await resend.emails.send({
+      await emailSender.send({
         from: 'Pangea Recipes <auth@notify.pangearecipes.com>',
         to: user.email,
         subject: `Verify your email address`,
@@ -80,14 +80,22 @@ export const auth = betterAuth({
     },
   },
   socialProviders: {
-    google: {
-      clientId: config.GOOGLE_CLIENT_ID,
-      clientSecret: config.GOOGLE_CLIENT_SECRET,
-    },
-    facebook: {
-      clientId: config.FACEBOOK_APP_ID,
-      clientSecret: config.FACEBOOK_APP_SECRET,
-    },
+    ...(config.GOOGLE_CLIENT_ID && config.GOOGLE_CLIENT_SECRET
+      ? {
+          google: {
+            clientId: config.GOOGLE_CLIENT_ID,
+            clientSecret: config.GOOGLE_CLIENT_SECRET,
+          },
+        }
+      : {}),
+    ...(config.FACEBOOK_APP_ID && config.FACEBOOK_APP_SECRET
+      ? {
+          facebook: {
+            clientId: config.FACEBOOK_APP_ID,
+            clientSecret: config.FACEBOOK_APP_SECRET,
+          },
+        }
+      : {}),
   },
   secret: config.BETTER_AUTH_SECRET,
   databaseHooks: {
