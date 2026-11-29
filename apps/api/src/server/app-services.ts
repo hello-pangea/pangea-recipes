@@ -1,7 +1,7 @@
 import { prisma } from '@repo/database';
 import { config } from '#/config/config.ts';
 import { createAuth, type Auth } from '#/features/auth/better-auth.ts';
-import { claimRecipeBookInvites } from '#/features/users/userUtils.ts';
+import { claimRecipeBookInvites } from '#/features/users/claim-recipe-book-invites.ts';
 import { browserService } from '#/integrations/browser.ts';
 import { emailSender, type EmailSender } from '#/integrations/email.ts';
 import { openAi } from '#/integrations/open-ai.ts';
@@ -28,7 +28,8 @@ export const productionAppServices: AppServices = {
     config,
     database: prisma,
     emailSender,
-    onUserCreated: (user) => claimRecipeBookInvites(user),
+    onUserCreated: (user) =>
+      claimRecipeBookInvites(productionAppServices, { email: user.email, userId: user.id }),
   }),
   browser: browserService,
   clock: { now: () => new Date() },

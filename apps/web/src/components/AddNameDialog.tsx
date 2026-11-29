@@ -7,7 +7,7 @@ import {
   DialogTitle,
   Stack,
 } from '@mui/material';
-import { useUpdateUser } from '@repo/features/users';
+import { useUpdateUser } from '@repo/features/users/client';
 import { z } from 'zod';
 import { useSignedInUserId } from '#/features/auth/useSignedInUserId';
 import { useAppForm } from '#/hooks/form';

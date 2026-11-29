@@ -1,4 +1,5 @@
-import { getSignedInUserQueryOptions, type User } from '@repo/features/users';
+import { getSignedInUserQueryOptions } from '@repo/features/users/client';
+import { type User } from '@repo/features/users/contracts';
 import { http, HttpResponse } from 'msw';
 import { expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
@@ -37,9 +38,6 @@ test('saves the name and closes the dialog', async () => {
       requestBodies.push(await request.json());
       return HttpResponse.json({ user: { ...signedInUser, name: 'Avery' } });
     }),
-    http.get(`${testApiUrl}/users/signed-in-user`, () =>
-      HttpResponse.json({ user: { ...signedInUser, name: 'Avery' } }),
-    ),
   );
   const onClose = vi.fn<(addedName: boolean) => void>();
 
@@ -50,42 +48,33 @@ test('saves the name and closes the dialog', async () => {
   expect(requestBodies).toStrictEqual([{ name: 'Avery' }]);
 });
 
-test('writes the new name into the signed-in user cache while saving', async () => {
-  let releaseResponse: ((value: undefined) => void) | undefined;
-  const responseReleased = new Promise<undefined>((resolve) => {
-    releaseResponse = resolve;
-  });
+test('caches the saved user for every signed-in-user reader', async () => {
   testWorker.use(
-    http.patch(`${testApiUrl}/users/${userId}`, async () => {
-      await responseReleased;
-      return HttpResponse.json({ user: { ...signedInUser, name: 'Avery' } });
-    }),
-    http.get(`${testApiUrl}/users/signed-in-user`, () =>
+    http.patch(`${testApiUrl}/users/${userId}`, () =>
       HttpResponse.json({ user: { ...signedInUser, name: 'Avery' } }),
     ),
   );
-  const { queryClient } = await renderWithProviders(
-    <AddNameDialog open onClose={vi.fn<(addedName: boolean) => void>()} />,
-  );
+  const onClose = vi.fn<(addedName: boolean) => void>();
+  const { queryClient } = await renderWithProviders(<AddNameDialog open onClose={onClose} />);
   queryClient.setQueryData(getSignedInUserQueryOptions().queryKey, signedInUser);
 
   await submitName('Avery');
 
-  await expect
-    .poll(() => queryClient.getQueryData(getSignedInUserQueryOptions().queryKey))
-    .toStrictEqual({ ...signedInUser, name: 'Avery' });
-  releaseResponse?.(undefined);
+  await expect.poll(() => onClose.mock.calls).toStrictEqual([[true]]);
+  expect(queryClient.getQueryData(getSignedInUserQueryOptions().queryKey)).toStrictEqual({
+    ...signedInUser,
+    name: 'Avery',
+  });
 });
 
 test('keeps the dialog open when saving fails', async () => {
   testWorker.use(
     http.patch(`${testApiUrl}/users/${userId}`, () =>
       HttpResponse.json(
-        { error: 'Internal server error', message: 'Something went wrong', statusCode: 500 },
+        { code: 'INTERNAL_ERROR', message: 'Internal server error', requestId: 'req-1' },
         { status: 500 },
       ),
     ),
-    http.get(`${testApiUrl}/users/signed-in-user`, () => HttpResponse.json({ user: signedInUser })),
   );
   const onClose = vi.fn<(addedName: boolean) => void>();
 

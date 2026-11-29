@@ -6,7 +6,7 @@ import { imageRoutes } from '#/features/images/imageRoutes.ts';
 import { profileRoutes } from '#/features/profiles/profileRoutes.ts';
 import { recipeBookRequestRoutes } from '#/features/recipe-book-requests/recipeBookRequestRoutes.ts';
 import { recipeBookRoutes } from '#/features/recipe-books/recipeBookRoutes.ts';
-import { userRoutes } from '#/features/users/userRoutes.ts';
+import { userRoutes } from '#/features/users/user-routes.ts';
 import { recipeImportRoutes } from '../features/recipe-imports/recipeImportRoutes.ts';
 import { recipeRoutes } from '../features/recipes/recipeRoutes.ts';
 

@@ -14,7 +14,8 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { useSignedInUser, useUpdateUser, type User } from '@repo/features/users';
+import { useSignedInUser, useUpdateUser } from '@repo/features/users/client';
+import { type User } from '@repo/features/users/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Page } from '#/components/Page';

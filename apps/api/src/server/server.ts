@@ -5,7 +5,7 @@ import fastifyRateLimit from '@fastify/rate-limit';
 import fastifySensible from '@fastify/sensible';
 import { serializerCompiler, validatorCompiler } from '@fastify/type-provider-zod';
 import { apiProblems } from '@repo/features/contracts';
-import type { User } from '@repo/features/users';
+import type { User } from '@repo/features/users/contracts';
 import { fromNodeHeaders } from 'better-auth/node';
 import Fastify from 'fastify';
 import { config, enablePrettyLogs } from '#/config/config.ts';

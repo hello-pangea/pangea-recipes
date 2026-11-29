@@ -1,6 +1,6 @@
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { Box, Chip, Container, Grid, Stack, Typography } from '@mui/material';
-import { useSignedInUser } from '@repo/features/users';
+import { useSignedInUser } from '@repo/features/users/client';
 import { Navigate } from '@tanstack/react-router';
 import { EmphasizeText } from '#/components/EmphasizeText';
 import { Footer } from '#/components/Footer';

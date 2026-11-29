@@ -1,4 +1,4 @@
-import { getSignedInUserQueryOptions } from '@repo/features/users';
+import { getSignedInUserQueryOptions } from '@repo/features/users/client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { config } from '#/config/config';

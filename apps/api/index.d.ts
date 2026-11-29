@@ -1,4 +1,4 @@
-import type { User } from '@repo/features/users';
+import type { User } from '@repo/features/users/contracts';
 import { type Env } from './src/config/config.js';
 import { type AppServices } from './src/server/app-services.js';
 

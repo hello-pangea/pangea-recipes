@@ -27,7 +27,7 @@ import {
 } from '@mui/material';
 import { listRecipeBooksQueryOptions, useAddRecipeToRecipeBook } from '@repo/features/recipe-books';
 import { useUpdateRecipe, type RecipeProjected } from '@repo/features/recipes';
-import { useSignedInUser } from '@repo/features/users';
+import { useSignedInUser } from '@repo/features/users/client';
 import { useQuery } from '@tanstack/react-query';
 import { useRouterState, type LinkProps } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';

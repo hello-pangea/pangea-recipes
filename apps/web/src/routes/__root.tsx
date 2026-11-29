@@ -3,7 +3,7 @@ import { CacheProvider } from '@emotion/react';
 import interFontCss from '@fontsource-variable/inter?url';
 import loraFontCss from '@fontsource-variable/lora?url';
 import { CssBaseline, InitColorSchemeScript, ThemeProvider } from '@mui/material';
-import { getSignedInUserQueryOptions, useSignedInUser } from '@repo/features/users';
+import { getSignedInUserQueryOptions, useSignedInUser } from '@repo/features/users/client';
 import { TanStackDevtools } from '@tanstack/react-devtools';
 import { formDevtoolsPlugin } from '@tanstack/react-form-devtools';
 import type { QueryClient } from '@tanstack/react-query';

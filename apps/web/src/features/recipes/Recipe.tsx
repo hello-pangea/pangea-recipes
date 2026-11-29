@@ -24,7 +24,7 @@ import {
 import { stepDownSnapped, stepUpSnapped } from '@repo/features';
 import { getPublicProfileQueryOptions } from '@repo/features/profiles';
 import { getRecipeQueryOptions } from '@repo/features/recipes';
-import { useSignedInUser } from '@repo/features/users';
+import { useSignedInUser } from '@repo/features/users/client';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';

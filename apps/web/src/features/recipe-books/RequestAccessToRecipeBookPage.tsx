@@ -3,7 +3,7 @@ import {
   listRecipeBookRequestsQueryOptions,
   useRequestAccessToRecipeBook,
 } from '@repo/features/recipe-book-requests';
-import { useSignedInUser } from '@repo/features/users';
+import { useSignedInUser } from '@repo/features/users/client';
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { useState } from 'react';
