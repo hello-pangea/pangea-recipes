@@ -38,11 +38,10 @@ export const auth = betterAuth({
   },
   plugins: [openAPI()],
   basePath: '/auth',
-  baseURL:
-    config.NODE_ENV === 'production' ? 'https://api.pangearecipes.com' : 'http://localhost:3001',
+  baseURL: config.API_URL,
   trustedOrigins: [
-    'http://localhost:3000',
-    'http://localhost:3001',
+    config.WEB_APP_URL,
+    config.API_URL,
     'https://pangearecipes.com',
     'https://www.pangearecipes.com',
     'https://next.pangearecipes.com',

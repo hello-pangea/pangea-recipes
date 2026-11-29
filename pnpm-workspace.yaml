@@ -7,6 +7,7 @@ allowBuilds:
   '@prisma/engines': false
   '@sentry/node-cpu-profiler': false
   esbuild: false
+  msw: false
   playwright-chromium: true
   prisma: false
   sharp: false

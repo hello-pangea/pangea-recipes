@@ -56,10 +56,7 @@ export const recipeBookMemberRoutes: FastifyPluginAsyncZod = async function (fas
           (email) => !existingUsers.some((user) => user.email === email),
         );
 
-        const signUpUrl =
-          config.NODE_ENV === 'development'
-            ? `http://localhost:3000/sign-up`
-            : `https://pangearecipes.com/sign-up`;
+        const signUpUrl = `${config.WEB_APP_URL}/sign-up`;
 
         for (const email of emailsWithNoUser) {
           await emailSender.send({

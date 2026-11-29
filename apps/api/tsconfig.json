@@ -1,6 +1,6 @@
 {
   "extends": "@repo/typescript-config/node.json",
   "compilerOptions": {},
-  "include": ["src", "index.d.ts"],
+  "include": ["src", "index.d.ts", "vitest.config.ts", "vitest.integration.config.ts"],
   "exclude": ["**/node_modules", "**/.*/"]
 }

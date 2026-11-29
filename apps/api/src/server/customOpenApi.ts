@@ -29,7 +29,7 @@ export const customOpenApi = fastifyPlugin(async (fastify) => {
       description: 'Production',
     },
     {
-      url: 'http://localhost:3001',
+      url: config.API_URL,
       description: 'Local',
     },
   ];

@@ -38,6 +38,15 @@ export function numberToFraction(value: number | string): string {
   numerator /= greatestCommonDivisor;
   denominator /= greatestCommonDivisor;
 
+  // A fractional part within tolerance of 0 or 1 rounds to a whole number.
+  if (numerator === 0) {
+    return integerPart.toString();
+  }
+
+  if (numerator === denominator) {
+    return (integerPart + 1).toString();
+  }
+
   const fractionString = `${numerator.toString()}/${denominator.toString()}`;
 
   if (integerPart === 0) {

@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-const optionalSecret = z.string().trim().min(1).optional();
+/** Unset and blank values are both "not configured", so `KEY=""` in .env is harmless. */
+const optionalSecret = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.string().trim().min(1).optional(),
+);
 
 /**
  * Provider settings that the API needs in production but that local development can run
@@ -30,6 +34,10 @@ const envSchema = z
     NODE_ENV: z.enum(['development', 'production']).default('development'),
     PG_DATABASE_URL: z.string().trim().min(1),
     BETTER_AUTH_SECRET: z.string().trim().min(1),
+    /** Public origin of the web app; defaults to localhost:3000 in development. */
+    WEB_APP_URL: z.url().optional(),
+    /** Public origin of this API; defaults to localhost:3001 in development. */
+    API_URL: z.url().optional(),
     CLOUDFLARE_ACCOUNT_ID: optionalSecret,
     CLOUDFLARE_R2_ACCESS_KEY_ID: optionalSecret,
     CLOUDFLARE_R2_SECRET_ACCESS_KEY: optionalSecret,
@@ -64,10 +72,25 @@ const envSchema = z
     }
   });
 
-export type Env = z.infer<typeof envSchema>;
+const defaultOrigins = {
+  development: { web: 'http://localhost:3000', api: 'http://localhost:3001' },
+  production: { web: 'https://pangearecipes.com', api: 'https://api.pangearecipes.com' },
+} as const;
+
+export type Env = Omit<z.infer<typeof envSchema>, 'WEB_APP_URL' | 'API_URL'> & {
+  WEB_APP_URL: string;
+  API_URL: string;
+};
 
 export function parseConfig(environment: unknown): Env {
-  return envSchema.parse(environment);
+  const parsed = envSchema.parse(environment);
+  const defaults = defaultOrigins[parsed.NODE_ENV];
+
+  return {
+    ...parsed,
+    WEB_APP_URL: new URL(parsed.WEB_APP_URL ?? defaults.web).origin,
+    API_URL: new URL(parsed.API_URL ?? defaults.api).origin,
+  };
 }
 
 export function isProviderConfigured(environment: Env, group: ProviderGroup) {

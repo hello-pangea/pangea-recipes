@@ -10,7 +10,10 @@
     "./*": "./src/*/index.ts"
   },
   "scripts": {
-    "clean": "rm -rf .turbo dist coverage"
+    "clean": "rm -rf .turbo dist coverage",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest --watch"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
@@ -20,6 +23,8 @@
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^26.6.11",
-    "typescript": "~7.0.2"
+    "@vitest/coverage-v8": "^5.1.2",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -8,15 +8,18 @@ import type { User } from '@repo/features/users';
 import { fromNodeHeaders } from 'better-auth/node';
 import Fastify from 'fastify';
 import { auth } from '#/features/auth/betterAuth.ts';
-import { enablePrettyLogs } from '../config/config.ts';
+import { config, enablePrettyLogs } from '../config/config.ts';
 import { customOpenApi } from './customOpenApi.ts';
 import { routes } from './routes.ts';
 
-export async function createServer() {
-  console.log('\n🛠️ Setup: fastify server');
+export interface CreateServerOptions {
+  /** Pretty request logs; on by default outside production, off in tests. */
+  logger?: boolean;
+}
 
+export async function createServer({ logger = enablePrettyLogs }: CreateServerOptions = {}) {
   const fastify = Fastify({
-    logger: enablePrettyLogs
+    logger: logger
       ? {
           transport: {
             target: 'pino-pretty',
@@ -40,8 +43,8 @@ export async function createServer() {
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
     origin: [
-      'http://localhost:3000',
-      'http://localhost:3001',
+      config.WEB_APP_URL,
+      config.API_URL,
       // any sub-domain (or the apex) of pangearecipes.com
       /^https?:\/\/([a-z0-9-]+\.)*pangearecipes\.com$/i,
     ],

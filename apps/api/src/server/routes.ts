@@ -1,4 +1,5 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
+import { z } from 'zod';
 import { authRoutes } from '#/features/auth/authRoutes.ts';
 import { canonicalIngredientRoutes } from '#/features/canonical-ingredients/canonicalIngredientRoutes.ts';
 import { imageRoutes } from '#/features/images/imageRoutes.ts';
@@ -23,6 +24,18 @@ export const routes: FastifyPluginAsyncZod = async function (fastify) {
   await fastify.register(imageRoutes, { prefix: '/images' });
   await fastify.register(userRoutes, { prefix: '/users' });
   await fastify.register(authRoutes);
+
+  fastify.get(
+    '/health',
+    {
+      schema: {
+        tags: ['Developer'],
+        summary: 'Health check',
+        response: { 200: z.object({ status: z.literal('ok') }) },
+      },
+    },
+    () => ({ status: 'ok' as const }),
+  );
 
   fastify.get(
     '/openapi-spec',

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { makeRequest } from '../../lib/request.ts';
 import { defineContract } from '../../lib/routeContracts.ts';
 import type { MutationConfig } from '../../lib/tanstackQuery.ts';
-import { userSchema } from '../types/user.ts';
+import { userSchema, type User } from '../types/user.ts';
 import { getSignedInUserQueryOptions } from './getSignedInUser.ts';
 
 export const updateUserContract = defineContract('users/:id', {
@@ -48,14 +48,17 @@ export function useUpdateUser({ mutationConfig }: Options = {}) {
       void onSuccess?.(...args);
     },
     onMutate: (...args) => {
-      const variables = args[0];
+      // Only fields the caller set; an omitted field must not clear the cached value.
+      const changes = Object.fromEntries(
+        Object.entries(args[0].body).filter(([, value]) => value !== undefined),
+      ) as Partial<User>;
 
       queryClient.setQueryData(getSignedInUserQueryOptions().queryKey, (oldUser) => {
         if (!oldUser) {
           return;
         }
 
-        return { ...oldUser, ...variables };
+        return { ...oldUser, ...changes };
       });
 
       void onMutate?.(...args);

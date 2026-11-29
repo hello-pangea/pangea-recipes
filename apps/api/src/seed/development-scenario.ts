@@ -3,38 +3,16 @@ import {
   developmentInviteeEmail,
   developmentPersonas,
   developmentSeedPassword,
-  type DevelopmentPersona,
 } from '@repo/features/dev';
-import { hashPassword } from 'better-auth/crypto';
 import { createRecipe } from '#/features/recipes/recipeRepo.ts';
 import { canonicalIngredients } from './canonical-ingredients.ts';
+import { createSeedUser } from './seed-builders.ts';
 import { seedRecipes, type SeedRecipe } from './seed-recipes.ts';
 
 type Database = typeof prisma;
 
 export const sharedBookName = 'Weeknight Dinners';
 export const privateBookName = 'Weekend Baking';
-
-/**
- * Creates a verified user with a password credential, matching what email sign-up
- * leaves behind, so the persona can sign in at once.
- */
-async function createSeedUser(database: Database, persona: DevelopmentPersona) {
-  const user = await database.user.create({
-    data: { name: persona.name, email: persona.email, emailVerified: true },
-  });
-
-  await database.account.create({
-    data: {
-      userId: user.id,
-      accountId: user.id,
-      providerId: 'credential',
-      password: await hashPassword(developmentSeedPassword),
-    },
-  });
-
-  return user;
-}
 
 async function createSeedRecipes(userId: string, recipes: readonly SeedRecipe[]) {
   const created = [];
@@ -53,10 +31,22 @@ async function createSeedRecipes(userId: string, recipes: readonly SeedRecipe[])
 export async function seedDevelopmentScenario(database: Database) {
   await database.canonicalIngredient.createMany({ data: canonicalIngredients });
 
-  const avery = await createSeedUser(database, developmentPersonas.avery);
-  const blake = await createSeedUser(database, developmentPersonas.blake);
-  const casey = await createSeedUser(database, developmentPersonas.casey);
-  await createSeedUser(database, developmentPersonas.dana);
+  const avery = await createSeedUser(database, {
+    ...developmentPersonas.avery,
+    password: developmentSeedPassword,
+  });
+  const blake = await createSeedUser(database, {
+    ...developmentPersonas.blake,
+    password: developmentSeedPassword,
+  });
+  const casey = await createSeedUser(database, {
+    ...developmentPersonas.casey,
+    password: developmentSeedPassword,
+  });
+  await createSeedUser(database, {
+    ...developmentPersonas.dana,
+    password: developmentSeedPassword,
+  });
 
   const averyRecipes = await createSeedRecipes(avery.id, seedRecipes.avery);
   const blakeRecipes = await createSeedRecipes(blake.id, seedRecipes.blake);
