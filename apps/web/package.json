@@ -12,7 +12,7 @@
   },
   "scripts": {
     "build": "vite build",
-    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+    "clean": "rm -rf .turbo dist .output .nitro .tanstack .vercel coverage playwright-report test-results",
     "dev": "vite"
   },
   "dependencies": {

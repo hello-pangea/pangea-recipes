@@ -9,9 +9,10 @@
   },
   "exports": "./src/index.ts",
   "scripts": {
-    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+    "clean": "rm -rf .turbo dist coverage coverage-integration",
     "dev": "node --watch --env-file=.env --import ./src/instrument.ts src/index.ts",
-    "start": "node --env-file=.env --import ./src/instrument.ts src/index.ts"
+    "start": "node --env-file=.env --import ./src/instrument.ts src/index.ts",
+    "smoke:routes": "node --eval \"await import('./src/server/routes.ts')\""
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",

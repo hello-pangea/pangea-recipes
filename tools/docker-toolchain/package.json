@@ -1,0 +1,7 @@
+{
+  "name": "@repo/docker-toolchain",
+  "private": true,
+  "devDependencies": {
+    "turbo": "^2.11.13"
+  }
+}

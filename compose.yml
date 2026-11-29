@@ -23,13 +23,24 @@ services:
       postgres:
         condition: service_healthy
 
-  web:
-    build:
-      context: .
-      dockerfile: ./apps/web/Dockerfile
-    restart: always
+  # Ephemeral database for integration and end-to-end tests.
+  # Start with `docker compose --profile test up -d postgres_test`.
+  postgres_test:
+    image: postgres:18-trixie
+    profiles: ['test']
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pangearecipes_test
     ports:
-      - '3000:3000'
+      - '5434:5432'
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d pangearecipes_test']
+      interval: 2s
+      timeout: 5s
+      retries: 15
 
   api:
     build:

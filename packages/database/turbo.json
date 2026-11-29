@@ -1,15 +1,8 @@
 {
-  "$schema": "https://turbo.build/schema.json",
+  "$schema": "https://turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
-    "build": {
-      "outputs": ["dist/**"],
-      "env": ["NODE_ENV", "PG_DATABASE_URL"]
-    },
     "db:seed": {
-      "cache": false
-    },
-    "db:generate": {
       "cache": false
     },
     "db:nuke": {
@@ -19,7 +12,8 @@
       "cache": false
     },
     "db:deploy": {
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["PG_DATABASE_URL"]
     }
   }
 }

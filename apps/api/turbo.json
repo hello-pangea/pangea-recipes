@@ -1,10 +1,17 @@
 {
-  "$schema": "https://turbo.build/schema.json",
+  "$schema": "https://turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
-    "build": {
-      "outputs": ["dist/**"],
-      "env": ["NODE_ENV"]
+    "dev": {
+      "dependsOn": ["$TURBO_EXTENDS$", "@repo/database#db:generate"]
+    },
+    "test": {
+      "dependsOn": ["$TURBO_EXTENDS$", "@repo/database#db:generate"],
+      "env": ["$TURBO_EXTENDS$", "PG_DATABASE_URL", "SENTRY_*"]
+    },
+    "test:coverage": {
+      "dependsOn": ["$TURBO_EXTENDS$", "@repo/database#db:generate"],
+      "env": ["$TURBO_EXTENDS$", "PG_DATABASE_URL", "SENTRY_*"]
     }
   }
 }

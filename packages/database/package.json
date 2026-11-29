@@ -6,8 +6,7 @@
   "type": "module",
   "exports": "./src/index.ts",
   "scripts": {
-    "prebuild": "pnpm db:generate",
-    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist && rm -rf prisma/generated",
+    "clean": "rm -rf .turbo dist coverage src/generated-prisma-client",
     "db:deploy": "prisma migrate deploy",
     "db:format": "prisma format",
     "db:generate": "prisma generate --no-hints",

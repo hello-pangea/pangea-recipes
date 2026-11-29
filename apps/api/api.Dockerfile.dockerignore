@@ -7,12 +7,15 @@
 !packages/features
 !packages/email
 !packages/typescript-config
-!packages/config-eslint-node
+!tools/docker-toolchain
 !turbo.json
 !.gitignore
 !package.json
-!.npmrc
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 
 **/node_modules
+**/.env*
+**/dist
+**/.turbo
+**/coverage*
