@@ -1,6 +1,6 @@
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { Divider, Stack, Typography } from '@mui/material';
-import { listCanonicalIngredientsQueryOptions } from '@repo/features/canonical-ingredients';
+import { listCanonicalIngredientsQueryOptions } from '@repo/features/canonical-ingredients/client';
 import { useQuery } from '@tanstack/react-query';
 import { Page } from '#/components/Page';
 import { RouterButton } from '#/components/RouterButton';

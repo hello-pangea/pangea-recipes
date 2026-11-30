@@ -17,6 +17,12 @@ export function createTestUser(suffix: string) {
   });
 }
 
+/** A verified admin who signs in with `testPassword`. */
+export async function createTestAdmin(suffix: string) {
+  const user = await createTestUser(suffix);
+  return prisma.user.update({ where: { id: user.id }, data: { accessRole: 'admin' } });
+}
+
 export function createTestRecipe(userId: string, name = 'Test Recipe') {
   return prisma.recipe.create({
     data: { userId, name },

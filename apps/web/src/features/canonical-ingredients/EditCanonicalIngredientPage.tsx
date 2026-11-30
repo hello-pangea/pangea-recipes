@@ -1,4 +1,4 @@
-import { getCanonicalIngredientQueryOptions } from '@repo/features/canonical-ingredients';
+import { getCanonicalIngredientQueryOptions } from '@repo/features/canonical-ingredients/client';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { CreateCanonicalIngredientPage } from './CreateCanonicalIngredientPage';

@@ -1,4 +1,4 @@
-import { getCanonicalIngredientQueryOptions } from '@repo/features/canonical-ingredients';
+import { getCanonicalIngredientQueryOptions } from '@repo/features/canonical-ingredients/client';
 import { createFileRoute } from '@tanstack/react-router';
 import { EditCanonicalIngredientPage } from '#/features/canonical-ingredients/EditCanonicalIngredientPage';
 

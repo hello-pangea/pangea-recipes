@@ -29,7 +29,7 @@ import {
   useMediaQuery,
 } from '@mui/material';
 import { numberToFraction } from '@repo/features';
-import { listCanonicalIngredientsQueryOptions } from '@repo/features/canonical-ingredients';
+import { listCanonicalIngredientsQueryOptions } from '@repo/features/canonical-ingredients/client';
 import { defaultUnitOptions } from '@repo/features/units';
 import { useSignedInUser } from '@repo/features/users/client';
 import { useSelector } from '@tanstack/react-form';

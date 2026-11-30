@@ -1,9 +1,9 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { z } from 'zod';
 import { authRoutes } from '#/features/auth/auth-routes.ts';
-import { canonicalIngredientRoutes } from '#/features/canonical-ingredients/canonicalIngredientRoutes.ts';
+import { canonicalIngredientRoutes } from '#/features/canonical-ingredients/canonical-ingredient-routes.ts';
 import { imageRoutes } from '#/features/images/imageRoutes.ts';
-import { profileRoutes } from '#/features/profiles/profileRoutes.ts';
+import { profileRoutes } from '#/features/profiles/profile-routes.ts';
 import { recipeBookRequestRoutes } from '#/features/recipe-book-requests/recipeBookRequestRoutes.ts';
 import { recipeBookRoutes } from '#/features/recipe-books/recipeBookRoutes.ts';
 import { userRoutes } from '#/features/users/user-routes.ts';
