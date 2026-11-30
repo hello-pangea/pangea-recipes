@@ -1,6 +1,6 @@
 import { Box, Checkbox, Typography } from '@mui/material';
-import { numberToFraction } from '@repo/features';
 import { type Recipe } from '@repo/features/recipes';
+import { numberToFraction } from '@repo/features/units/contracts';
 import { useState } from 'react';
 
 interface Props {

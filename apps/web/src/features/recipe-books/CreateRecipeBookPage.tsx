@@ -14,7 +14,7 @@ import {
   MenuItem,
   Typography,
 } from '@mui/material';
-import { emptyStringToUndefined } from '@repo/features';
+import { emptyStringToUndefined } from '@repo/features/contracts';
 import { useCreateRecipeBook, useUpdateRecipeBook } from '@repo/features/recipe-books';
 import { useSelector } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';

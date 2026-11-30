@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { tagSchema } from '../../common/tag.ts';
+import { tagSchema } from '../contracts/tag.ts';
 import { nutritionSchema } from './nutrition.ts';
 
 export const recipeSchema = z

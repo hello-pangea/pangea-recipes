@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { createTagDtoSchema } from '../../common/tag.ts';
 import { makeRequest } from '../../lib/request.ts';
 import { defineContract } from '../../lib/routeContracts.ts';
 import type { MutationConfig } from '../../lib/tanstackQuery.ts';
+import { createTagDtoSchema } from '../contracts/tag.ts';
 import { recipeSchema } from '../types/recipe.ts';
 
 export const createRecipeContract = defineContract('recipes', {

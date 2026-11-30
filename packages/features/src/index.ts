@@ -1,7 +1,5 @@
-export * from './contracts/empty-strings.ts';
-export * from './common/fractions.ts';
-export * from './common/stepSnapped.ts';
-export * from './common/tag.ts';
+// Transitional root export: removed once every feature is on <feature>/{contracts,client}.
+export * from './recipes/contracts/tag.ts';
 
 export * from './lib/api.ts';
 export * from './lib/tanstackQuery.ts';

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { stepDownSnapped, stepUpSnapped } from './stepSnapped.ts';
+import { stepDownSnapped, stepUpSnapped } from './step-snapped.ts';
 
 const steps = [0.25, 0.5, 1, 2];
 

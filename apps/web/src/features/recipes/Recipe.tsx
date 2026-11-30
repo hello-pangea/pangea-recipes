@@ -21,9 +21,9 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material';
-import { stepDownSnapped, stepUpSnapped } from '@repo/features';
 import { getPublicProfileQueryOptions } from '@repo/features/profiles/client';
 import { getRecipeQueryOptions } from '@repo/features/recipes';
+import { stepDownSnapped, stepUpSnapped } from '@repo/features/units/contracts';
 import { useSignedInUser } from '@repo/features/users/client';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
