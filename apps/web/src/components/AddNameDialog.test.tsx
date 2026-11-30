@@ -20,7 +20,7 @@ const signedInUser: User = {
   email: 'avery@example.com',
   emailVerified: true,
   image: null,
-  accessRole: 'user',
+  role: 'user',
   themePreference: 'system',
   unitsPreference: 'imperial',
   accentColor: 'indigo',

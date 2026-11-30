@@ -10,7 +10,7 @@ export function createRecipeBook(
     data: {
       name: input.name,
       description: input.description ?? null,
-      access: input.access ?? 'public',
+      visibility: input.visibility ?? 'public',
       members: { create: { userId, role: 'owner' } },
     },
     select: recipeBookSelect,

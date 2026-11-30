@@ -1,43 +1,51 @@
+/// A person with an account. Better Auth owns `name`, `email`, `emailVerified`, and `image`;
+/// `role` is registered with Better Auth as an additional field (`apps/api/src/features/auth/better-auth.ts`).
 model User {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @map("updated_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  name String
-
-  email         String  @unique @map("email")
+  name          String
+  /// Lowercased by Better Auth; recipe book invites match on it.
+  email         String  @unique
   emailVerified Boolean @map("email_verified")
+  /// Avatar URL from an OAuth provider, if any.
+  image         String?
 
-  image String?
-
-  accessRole AccessRole @default(user) @map("access_role")
+  /// App-wide permissions. Recipe book permissions are `RecipeBookMember.role`.
+  role UserRole @default(user)
 
   themePreference ThemePreference @default(system) @map("theme_preference")
   accentColor     AccentColor     @default(indigo) @map("accent_color")
-
   unitsPreference UnitsPreference @default(imperial) @map("units_preference")
 
-  recipes            Recipe[]
-  images             Image[]
-  recipeBooks        RecipeBookMember[]
-  recipeBookInvites  RecipeBookInvite[]
-  recipeBookRequests RecipeBookRequest[]
-  sessions           Session[]
-  accounts           Account[]
-  RecipeImports      RecipeImport[]
+  sessions Session[]
+  accounts Account[]
+
+  recipes               Recipe[]
+  tags                  Tag[]
+  recipeImports         RecipeImport[]
+  uploadedImages        Image[]
+  recipeBookMemberships RecipeBookMember[]
+  sentRecipeBookInvites RecipeBookInvite[]
+  recipeBookRequests    RecipeBookRequest[]
 
   @@map("users")
 }
 
-enum AccessRole {
+enum UserRole {
   user
   admin
+
+  @@map("user_role")
 }
 
 enum ThemePreference {
   light
   dark
   system
+
+  @@map("theme_preference")
 }
 
 enum AccentColor {
@@ -55,12 +63,16 @@ enum AccentColor {
   indigo
   violet
   purple
-  fuschia
+  fuchsia
   pink
   rose
+
+  @@map("accent_color")
 }
 
 enum UnitsPreference {
   imperial
   metric
+
+  @@map("units_preference")
 }

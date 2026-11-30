@@ -1,4 +1,4 @@
-import { prisma, type Role } from '@repo/database';
+import { prisma, type RecipeBookRole, type RecipeBookVisibility } from '@repo/database';
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeEach, describe, expect, test } from 'vitest';
 import {
@@ -21,11 +21,14 @@ afterAll(async () => {
 });
 
 /** A book owned by `owner`, plus a member with `role` who is signed in. */
-async function bookWithMember(role: Role | null, access: 'public' | 'private' = 'private') {
+async function bookWithMember(
+  role: RecipeBookRole | null,
+  visibility: RecipeBookVisibility = 'private',
+) {
   const owner = await createTestUser('owner');
   const actor = await createTestUser('actor');
   const book = await createTestRecipeBook(owner.id, {
-    access,
+    visibility,
     members: role ? [{ userId: actor.id, role }] : [],
   });
   return { owner, actor, book, session: await signIn(app, actor.email) };
@@ -128,13 +131,13 @@ describe('changing a book', () => {
     );
 
     expect(response.statusCode).toBe(403);
-    await expect(prisma.recipesOnRecipeBooks.count()).resolves.toBe(0);
+    await expect(prisma.recipeBookRecipe.count()).resolves.toBe(0);
   });
 
   test('answers a recipe that is already in the book with its problem', async () => {
     const { actor, book, session } = await bookWithMember('editor');
     const recipe = await createTestRecipe(actor.id);
-    await prisma.recipesOnRecipeBooks.create({
+    await prisma.recipeBookRecipe.create({
       data: { recipeBookId: book.id, recipeId: recipe.id },
     });
 

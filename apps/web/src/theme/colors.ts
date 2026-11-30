@@ -211,7 +211,7 @@ const purple: ColorRange = {
   950: '#3b0764',
 };
 
-const fuschia: ColorRange = {
+const fuchsia: ColorRange = {
   50: '#fdf4ff',
   100: '#fae8ff',
   200: '#f5d0fe',
@@ -298,7 +298,7 @@ export const color = {
   indigo,
   violet,
   purple,
-  fuschia,
+  fuchsia,
   pink,
   rose,
   white: '#ffffff',

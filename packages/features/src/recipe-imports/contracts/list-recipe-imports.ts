@@ -9,7 +9,7 @@ export const recipeImportStatusSchema = z.enum(['parsing', 'complete', 'failed']
 export const listRecipeImportsContract = defineContract('recipe-imports', {
   method: 'get',
   querystring: z.object({
-    userId: z.uuidv4(),
+    userId: z.uuid(),
     status: recipeImportStatusSchema.optional(),
   }),
   response: apiResponses({

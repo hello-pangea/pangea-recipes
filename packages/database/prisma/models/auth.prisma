@@ -1,74 +1,66 @@
+// Better Auth owns these models and their field names
+// (https://www.better-auth.com/docs/concepts/database). Do not rename fields here.
+
 model Session {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @map("updated_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   userId String @map("user_id") @db.Uuid
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  /// The unique session token
+  /// The unique session token stored in the session cookie.
   token String @unique
 
-  /// The time when the session expires
-  expiresAt DateTime @map("expires_at")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
 
-  /// The IP address of the device
   ipAddress String? @map("ip_address")
-
-  /// The user agent information of the device
   userAgent String? @map("user_agent")
 
+  @@index([userId])
   @@map("sessions")
 }
 
+/// One row per way a user can sign in: a `credential` (email and password) account or an OAuth
+/// provider account.
 model Account {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @map("updated_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   userId String @map("user_id") @db.Uuid
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  /// The id of the account as provided by the SSO or equal to userId for credential accounts
+  /// The user's id at the provider; equal to `userId` for `credential` accounts.
   accountId  String @map("account_id")
-  /// The id of the provider
+  /// The provider: `credential`, `google`, `facebook`, ...
   providerId String @map("provider_id")
 
-  /// The access token of the account. Returned by the provider
-  accessToken  String? @map("access_token")
-  /// The refresh token of the account. Returned by the provider
-  refreshToken String? @map("refresh_token")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  idToken               String?   @map("id_token")
 
-  /// The time when the verification request expires
-  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
-  /// The time when the verification request expires
-  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
-
-  /// The scope of the account. Returned by the provider
-  scope String?
-
-  /// The id token returned from the provider
-  idToken String? @map("id_token")
-
-  /// The password of the account. Mainly used for email and password authentication
+  /// Password hash, only for `credential` accounts.
   password String?
 
+  @@unique([providerId, accountId])
+  @@index([userId])
   @@map("accounts")
 }
 
+/// Short-lived tokens for email verification and password reset.
 model Verification {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @map("updated_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  /// The identifier for the verification request
   identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
 
-  /// The value to be verified
-  value String
-
-  /// The time when the verification request expires
-  expiresAt DateTime @map("expires_at")
-
+  @@index([identifier])
   @@map("verifications")
 }

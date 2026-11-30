@@ -1,3 +1,4 @@
+// Conventions for every model live in docs/database-conventions.md.
 datasource db {
   provider = "postgresql"
 }
@@ -5,7 +6,7 @@ datasource db {
 generator client {
   provider               = "prisma-client"
   output                 = "../src/generated-prisma-client"
-  previewFeatures        = ["relationJoins", "strictUndefinedChecks"]
+  previewFeatures        = ["relationJoins", "strictUndefinedChecks", "partialIndexes"]
   runtime                = "nodejs"
   moduleFormat           = "esm"
   generatedFileExtension = "ts"

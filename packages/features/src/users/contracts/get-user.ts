@@ -7,7 +7,7 @@ import { userSchema } from './user.ts';
 export const getUserContract = defineContract('users/:id', {
   method: 'get',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   response: apiResponses({
     base: sessionQueryErrorResponses,

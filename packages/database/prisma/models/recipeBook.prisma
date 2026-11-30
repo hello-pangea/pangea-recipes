@@ -1,24 +1,43 @@
-enum Role {
+// Access rules for these models live in apps/api/src/features/recipe-books/recipe-book-roles.ts
+// and the Recipe Book Access section of AGENTS.md.
+
+/// What a member may do in a book. Each role includes the ones after it.
+enum RecipeBookRole {
   owner
   editor
   viewer
+
+  @@map("recipe_book_role")
 }
 
-enum RecipeBookAccess {
+/// Who may read a book: any signed-in user (`public`) or members only (`private`).
+enum RecipeBookVisibility {
   private
   public
+
+  @@map("recipe_book_visibility")
 }
 
+enum RecipeBookRequestStatus {
+  pending
+  accepted
+  declined
+
+  @@map("recipe_book_request_status")
+}
+
+/// A shared collection of recipes. It has no single owner: members with the `owner` role own it.
 model RecipeBook {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   name        String
   description String?
 
-  access RecipeBookAccess @default(public)
+  visibility RecipeBookVisibility @default(public)
 
-  recipes  RecipesOnRecipeBooks[]
+  recipes  RecipeBookRecipe[]
   members  RecipeBookMember[]
   invites  RecipeBookInvite[]
   requests RecipeBookRequest[]
@@ -26,21 +45,23 @@ model RecipeBook {
   @@map("recipe_books")
 }
 
-model RecipesOnRecipeBooks {
-  recipeId     String @map("recipe_id") @db.Uuid
-  recipeBookId String @map("recipe_book_id") @db.Uuid
+/// A recipe added to a book. Removing it, or deleting the book, never deletes the recipe.
+model RecipeBookRecipe {
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  recipeBook RecipeBook @relation(fields: [recipeBookId], references: [id], onDelete: Cascade)
+  recipeBookId String     @map("recipe_book_id") @db.Uuid
+  recipeBook   RecipeBook @relation(fields: [recipeBookId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now()) @map("created_at")
+  recipeId String @map("recipe_id") @db.Uuid
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
-  @@id([recipeId, recipeBookId])
-  @@map("recipes_on_recipe_books")
+  @@id([recipeBookId, recipeId])
+  @@index([recipeId])
+  @@map("recipe_book_recipes")
 }
 
 model RecipeBookMember {
-  createdAt DateTime @default(now()) @map("created_at")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   userId String @map("user_id") @db.Uuid
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -48,35 +69,44 @@ model RecipeBookMember {
   recipeBookId String     @map("recipe_book_id") @db.Uuid
   recipeBook   RecipeBook @relation(fields: [recipeBookId], references: [id], onDelete: Cascade)
 
-  role Role
+  role RecipeBookRole
 
   @@id([userId, recipeBookId])
+  @@index([recipeBookId])
   @@map("recipe_book_members")
 }
 
+/// An invite for an email address that had no account when invited. Better Auth's user-created
+/// hook claims every unclaimed invite for the new user's email and turns it into a membership.
 model RecipeBookInvite {
-  createdAt DateTime @default(now()) @map("created_at")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  /// Lowercased.
   inviteeEmail String @map("invitee_email")
 
   recipeBookId String     @map("recipe_book_id") @db.Uuid
   recipeBook   RecipeBook @relation(fields: [recipeBookId], references: [id], onDelete: Cascade)
 
-  invitedByUserId String @map("invited_by_user_id") @db.Uuid
-  invitedByUser   User   @relation(fields: [invitedByUserId], references: [id], onDelete: Cascade)
+  /// Null once the inviting user's account is deleted.
+  invitedByUserId String? @map("invited_by_user_id") @db.Uuid
+  invitedByUser   User?   @relation(fields: [invitedByUserId], references: [id], onDelete: SetNull)
 
-  role Role
+  /// The role the invitee gets on claiming.
+  role RecipeBookRole
 
-  claimedAt DateTime? @map("claimed_at")
+  /// When the invitee signed up and became a member; null while pending.
+  claimedAt DateTime? @map("claimed_at") @db.Timestamptz(3)
 
   @@id([inviteeEmail, recipeBookId])
+  @@index([recipeBookId])
+  @@index([invitedByUserId])
   @@map("recipe_book_invites")
 }
 
+/// A signed-in user asking to join a book. A user has at most one `pending` request per book.
 model RecipeBookRequest {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   recipeBookId String     @map("recipe_book_id") @db.Uuid
   recipeBook   RecipeBook @relation(fields: [recipeBookId], references: [id], onDelete: Cascade)
@@ -84,8 +114,13 @@ model RecipeBookRequest {
   userId String @map("user_id") @db.Uuid
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  acceptedAt DateTime? @map("accepted_at")
-  declinedAt DateTime? @map("declined_at")
+  status     RecipeBookRequestStatus @default(pending)
+  /// When an editor or owner accepted or declined the request. Set exactly when `status` is not
+  /// `pending` (database check constraint).
+  resolvedAt DateTime?               @map("resolved_at") @db.Timestamptz(3)
 
+  @@unique([recipeBookId, userId], map: "recipe_book_requests_one_pending_per_user_key", where: raw("status = 'pending'"))
+  @@index([recipeBookId])
+  @@index([userId])
   @@map("recipe_book_requests")
 }

@@ -74,11 +74,14 @@ export function createAuth({ config, database, emailSender, onUserCreated }: Aut
       cookieCache: {
         enabled: true,
         maxAge: 5 * 60,
+        // Bump when cached user fields change shape (v2: `accessRole` became `role`), so cookies
+        // cached by an older deploy are reloaded from the database instead of trusted.
+        version: '2',
       },
     },
     user: {
       additionalFields: {
-        accessRole: {
+        role: {
           type: 'string',
           required: true,
           defaultValue: 'user',

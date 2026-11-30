@@ -9,7 +9,7 @@ import { recipeBookSchema } from './recipe-book.ts';
 export const updateRecipeBookContract = defineContract('recipe-books/:id', {
   method: 'patch',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   body: recipeBookInputSchema.partial(),
   response: apiResponses({

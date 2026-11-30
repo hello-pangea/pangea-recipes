@@ -1,27 +1,25 @@
+/// A stored file. Recipe photos and canonical ingredient icons both use this model.
 model Image {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  /// Storage key of the file to display: an 800px JPEG for recipe photos, the file as uploaded for
+  /// food icons.
   key         String
+  /// Storage key of the upright, full-size original upload; null for food icons.
   originalKey String? @map("original_key")
 
-  user   User?   @relation(fields: [userId], references: [id])
-  userId String? @map("user_id") @db.Uuid
-
+  /// Whether `key` is served from the public bucket URL rather than a signed URL.
   public Boolean @default(false)
 
-  recipeImages         RecipeImage[]
-  canonicalIngredients CanonicalIngredient[]
+  /// The uploader; null for images uploaded before uploaders were recorded, or whose uploader was
+  /// deleted.
+  userId String? @map("user_id") @db.Uuid
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+  recipeImages                RecipeImage[]
+  iconForCanonicalIngredients CanonicalIngredient[]
+
+  @@index([userId])
   @@map("images")
-}
-
-model Tag {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
-
-  name    String
-  recipes RecipeTag[]
-
-  @@map("tags")
 }

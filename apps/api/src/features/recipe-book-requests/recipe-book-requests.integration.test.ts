@@ -17,7 +17,7 @@ afterAll(async () => {
 async function pendingRequest() {
   const owner = await createTestUser('owner');
   const requester = await createTestUser('requester');
-  const book = await createTestRecipeBook(owner.id, { access: 'private' });
+  const book = await createTestRecipeBook(owner.id, { visibility: 'private' });
   const request = await prisma.recipeBookRequest.create({
     data: { recipeBookId: book.id, userId: requester.id },
   });
@@ -89,4 +89,37 @@ test('answers a repeated request with its problem', async () => {
 
   expect(response.statusCode).toBe(409);
   expect(response.json<{ code: string }>().code).toBe('RECIPE_BOOK_ALREADY_REQUESTED');
+});
+
+test('records a decline and lets the user ask again, one pending request at a time', async () => {
+  const { owner, requester, book, request } = await pendingRequest();
+  const ownerSession = await signIn(app, owner.email);
+  const requesterSession = await signIn(app, requester.email);
+
+  await app.inject(
+    ownerSession.withCookies({
+      method: 'POST',
+      url: `/recipe-book-requests/${request.id}/decline`,
+    }),
+  );
+  const declined = await prisma.recipeBookRequest.findUniqueOrThrow({
+    where: { id: request.id },
+    select: { status: true, resolvedAt: true },
+  });
+  expect(declined.status).toBe('declined');
+  expect(declined.resolvedAt).toBeInstanceOf(Date);
+
+  const again = await app.inject(
+    requesterSession.withCookies({
+      method: 'POST',
+      url: '/recipe-book-requests',
+      payload: { recipeBookId: book.id },
+    }),
+  );
+  expect(again.statusCode).toBeLessThan(300);
+
+  // The database, not only the use case, refuses a second pending request.
+  await expect(
+    prisma.recipeBookRequest.create({ data: { recipeBookId: book.id, userId: requester.id } }),
+  ).rejects.toMatchObject({ code: 'P2002' });
 });

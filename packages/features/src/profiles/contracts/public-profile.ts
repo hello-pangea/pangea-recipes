@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const publicProfileSchema = z
   .object({
-    id: z.uuidv4(),
+    id: z.uuid(),
 
     name: z.string(),
 

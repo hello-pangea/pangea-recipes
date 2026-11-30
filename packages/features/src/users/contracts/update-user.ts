@@ -9,7 +9,7 @@ export const userNameSchema = z.string().trim().min(1).max(100);
 export const updateUserContract = defineContract('users/:id', {
   method: 'patch',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   body: userSchema
     .pick({

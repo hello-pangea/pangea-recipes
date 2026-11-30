@@ -8,12 +8,9 @@ export const importedRecipeSchema = z
 
     description: z.string().nullable(),
 
-    /** Seconds */
-    prepTime: z.number().nullable(),
-    /** Seconds */
-    cookTime: z.number().nullable(),
-    /** Seconds */
-    totalTime: z.number().nullable(),
+    prepTimeSeconds: z.number().nullable(),
+    cookTimeSeconds: z.number().nullable(),
+    totalTimeSeconds: z.number().nullable(),
 
     servings: z.number().nullable(),
 

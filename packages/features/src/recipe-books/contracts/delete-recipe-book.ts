@@ -7,7 +7,7 @@ import { recipeBookProblems } from './recipe-book-problems.ts';
 export const deleteRecipeBookContract = defineContract('recipe-books/:id', {
   method: 'delete',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   response: apiResponses({
     base: sessionMutationErrorResponses,

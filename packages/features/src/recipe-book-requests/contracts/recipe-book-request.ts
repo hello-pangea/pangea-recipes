@@ -2,11 +2,11 @@ import { z } from 'zod';
 
 export const recipeBookRequestSchema = z
   .object({
-    id: z.uuidv4(),
+    id: z.uuid(),
 
     createdAt: z.coerce.date(),
 
-    userId: z.uuidv4(),
+    userId: z.uuid(),
     name: z.string().nullable(),
   })
   .meta({

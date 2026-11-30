@@ -6,7 +6,15 @@ export function listRecipeImports(
 ) {
   return database.recipeImport.findMany({
     where: { userId, ...(status && { status }) },
-    select: { id: true, createdAt: true, userId: true, url: true, error: true, status: true },
+    select: {
+      id: true,
+      createdAt: true,
+      userId: true,
+      url: true,
+      error: true,
+      status: true,
+      recipeId: true,
+    },
     orderBy: { createdAt: 'desc' },
   });
 }

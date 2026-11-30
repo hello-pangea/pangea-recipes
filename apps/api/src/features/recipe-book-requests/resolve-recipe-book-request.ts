@@ -20,7 +20,7 @@ export async function resolveRecipeBookRequest(
   },
 ) {
   const request = await database.recipeBookRequest.findFirst({
-    where: { id: requestId, acceptedAt: null, declinedAt: null },
+    where: { id: requestId, status: 'pending' },
     select: { recipeBookId: true, userId: true },
   });
   if (!request) return { kind: 'request-not-found' } as const;
@@ -34,22 +34,25 @@ export async function resolveRecipeBookRequest(
   if (authorization.kind !== 'authorized') return authorization;
 
   if (decision.kind === 'decline') {
-    await database.recipeBookRequest.update({
-      where: { id: requestId },
-      data: { declinedAt: clock.now() },
+    const { count } = await database.recipeBookRequest.updateMany({
+      where: { id: requestId, status: 'pending' },
+      data: { status: 'declined', resolvedAt: clock.now() },
     });
-    return { kind: 'resolved' } as const;
+    return count > 0 ? ({ kind: 'resolved' } as const) : ({ kind: 'request-not-found' } as const);
   }
 
   if (!canGrantRecipeBookRole(authorization.role, decision.role)) {
     return { kind: 'owner-required' } as const;
   }
 
-  await database.$transaction(async (tx) => {
-    await tx.recipeBookRequest.update({
-      where: { id: requestId },
-      data: { acceptedAt: clock.now() },
+  return database.$transaction(async (tx) => {
+    // Only the first of two concurrent resolutions finds the request still pending.
+    const { count } = await tx.recipeBookRequest.updateMany({
+      where: { id: requestId, status: 'pending' },
+      data: { status: 'accepted', resolvedAt: clock.now() },
     });
+    if (count === 0) return { kind: 'request-not-found' } as const;
+
     await tx.recipeBookMember.upsert({
       where: {
         userId_recipeBookId: { userId: request.userId, recipeBookId: request.recipeBookId },
@@ -57,7 +60,7 @@ export async function resolveRecipeBookRequest(
       create: { userId: request.userId, recipeBookId: request.recipeBookId, role: decision.role },
       update: {},
     });
-  });
 
-  return { kind: 'resolved' } as const;
+    return { kind: 'resolved' } as const;
+  });
 }

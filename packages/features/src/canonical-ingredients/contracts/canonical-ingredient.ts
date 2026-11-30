@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const canonicalIngredientSchema = z
   .object({
-    id: z.uuidv4(),
+    id: z.uuid(),
 
     createdAt: z.coerce.date(),
 
@@ -10,7 +10,7 @@ export const canonicalIngredientSchema = z
 
     icon: z
       .object({
-        id: z.uuidv4(),
+        id: z.uuid(),
         url: z.url(),
       })
       .optional(),

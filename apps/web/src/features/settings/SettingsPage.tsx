@@ -39,7 +39,7 @@ const accentColors = [
   'indigo',
   'violet',
   'purple',
-  'fuschia',
+  'fuchsia',
   'pink',
   'rose',
 ] as const;

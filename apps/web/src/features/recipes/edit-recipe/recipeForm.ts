@@ -36,7 +36,7 @@ export const recipeFormSchema = z.object({
       ),
     }),
   ),
-  usesRecipes: z.array(z.object({ recipeId: z.string() })),
+  linkedRecipes: z.array(z.object({ recipeId: z.string() })),
   instructionGroups: z.array(
     z.object({
       id: z.string().optional().nullable(),

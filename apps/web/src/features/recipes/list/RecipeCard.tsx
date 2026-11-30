@@ -86,7 +86,7 @@ export function RecipeCard({ recipe, onRemoveFromRecipeBook }: Props) {
                 }
           }
         >
-          {recipe.images?.length ? (
+          {recipe.images.length > 0 ? (
             <Link
               to="/app/recipes/$recipeId"
               params={{

@@ -15,7 +15,7 @@ export const importRecipeContract = defineContract('recipe-imports', {
     problems: [recipeImportProblems.invalidUrl, recipeImportProblems.pageBlocked],
     success: {
       200: z.object({
-        websitePageId: z.uuidv4(),
+        websitePageId: z.uuid(),
         recipe: importedRecipeSchema,
       }),
     },

@@ -122,9 +122,9 @@ export async function readRecipeFromUrl(
 
   const websitePage = await database.websitePage.upsert({
     where: {
-      path_websiteId: {
-        path: url.pathname,
+      websiteId_path: {
         websiteId: website.id,
+        path: url.pathname,
       },
     },
     update: {},
@@ -160,17 +160,9 @@ export async function readRecipeFromUrl(
     },
   });
 
-  const llmRecipe = llmRecipeSchema.parse(openAiRes.output_parsed);
-
-  if (llmRecipe.totalTime !== null) {
-    llmRecipe.totalTime = llmRecipe.totalTime * 60;
-  }
-  if (llmRecipe.prepTime !== null) {
-    llmRecipe.prepTime = llmRecipe.prepTime * 60;
-  }
-  if (llmRecipe.cookTime !== null) {
-    llmRecipe.cookTime = llmRecipe.cookTime * 60;
-  }
+  const { prepTime, cookTime, totalTime, ...llmRecipe } = llmRecipeSchema.parse(
+    openAiRes.output_parsed,
+  );
 
   llmRecipe.ingredientGroups.forEach((ig) => {
     ig.ingredients.forEach((i) => {
@@ -186,7 +178,20 @@ export async function readRecipeFromUrl(
     });
   });
 
-  return { parsedRecipe: llmRecipe, websitePage };
+  const parsedRecipe = {
+    ...llmRecipe,
+    prepTimeSeconds: minutesToSeconds(prepTime),
+    cookTimeSeconds: minutesToSeconds(cookTime),
+    totalTimeSeconds: minutesToSeconds(totalTime),
+    servings: llmRecipe.servings === null ? null : Math.round(llmRecipe.servings),
+  };
+
+  return { parsedRecipe, websitePage };
+}
+
+/** Recipe durations are whole seconds. */
+function minutesToSeconds(minutes: number | null) {
+  return minutes === null ? null : Math.round(minutes * 60);
 }
 
 const llmRecipeSchema = z

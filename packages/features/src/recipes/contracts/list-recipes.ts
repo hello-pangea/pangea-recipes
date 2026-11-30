@@ -11,8 +11,8 @@ import { recipeSummarySchema } from './recipe-summary.ts';
 export const listRecipesContract = defineContract('recipes', {
   method: 'get',
   querystring: z.object({
-    userId: z.uuidv4().optional(),
-    recipeBookId: z.uuidv4().optional(),
+    userId: z.uuid().optional(),
+    recipeBookId: z.uuid().optional(),
   }),
   response: apiResponses({
     base: sessionQueryErrorResponses,

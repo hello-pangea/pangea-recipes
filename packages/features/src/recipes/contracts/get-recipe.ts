@@ -8,7 +8,7 @@ import { recipeSchema } from './recipe.ts';
 export const getRecipeContract = defineContract('recipes/:id', {
   method: 'get',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   response: apiResponses({
     base: optionalSessionQueryErrorResponses,

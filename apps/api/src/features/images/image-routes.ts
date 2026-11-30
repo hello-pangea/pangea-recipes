@@ -4,7 +4,7 @@ import { apiResponses, sessionMutationErrorResponses } from '@repo/features/cont
 import { imageProblems, uploadedImageSchema } from '@repo/features/images/contracts';
 import { z } from 'zod';
 import { verifyIsAdmin } from '#/features/auth/verify-is-admin.ts';
-import { verifySession } from '#/features/auth/verify-session.ts';
+import { requireUserId, verifySession } from '#/features/auth/verify-session.ts';
 import { apiProblem } from '#/lib/api-error.ts';
 import { uploadFoodIcon, uploadImage } from './upload-image.ts';
 
@@ -42,7 +42,10 @@ export const imageRoutes: FastifyPluginAsyncZod = async function (fastify) {
       },
     },
     async (request) => {
-      const result = await uploadImage(services, { file: request.body.file });
+      const result = await uploadImage(services, {
+        file: request.body.file,
+        userId: requireUserId(request),
+      });
 
       if (result.kind === 'unreadable') {
         throw apiProblem(imageProblems.imageUnreadable);
@@ -67,6 +70,7 @@ export const imageRoutes: FastifyPluginAsyncZod = async function (fastify) {
         }),
       },
     },
-    async (request) => uploadFoodIcon(services, { file: request.body.file }),
+    async (request) =>
+      uploadFoodIcon(services, { file: request.body.file, userId: requireUserId(request) }),
   );
 };

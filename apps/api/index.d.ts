@@ -17,7 +17,7 @@ declare module 'fastify' {
   interface FastifyRequest {
     session?: {
       userId: string;
-      accessRole: User['accessRole'];
+      role: User['role'];
     } | null;
   }
 }

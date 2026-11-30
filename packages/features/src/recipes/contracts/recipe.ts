@@ -4,14 +4,14 @@ import { tagSchema } from './tag.ts';
 
 export const recipeSchema = z
   .object({
-    id: z.uuidv4().describe('unique id'),
-    userId: z.uuidv4().describe('id of the user who created the recipe'),
+    id: z.uuid().describe('unique id'),
+    userId: z.uuid().describe('id of the user who created the recipe'),
     createdAt: z.coerce.date(), // Accepts string, coerces to Date
     name: z.string(),
     description: z.string().nullable(),
-    prepTime: z.number().nullable(),
-    cookTime: z.number().nullable(),
-    servings: z.number().nullable(),
+    prepTimeSeconds: z.number().int().nullable(),
+    cookTimeSeconds: z.number().int().nullable(),
+    servings: z.number().int().nullable(),
     tryLaterAt: z.coerce.date().nullable(),
     favoritedAt: z.coerce.date().nullable(),
     websiteSource: z
@@ -20,15 +20,13 @@ export const recipeSchema = z
         url: z.url(),
       })
       .nullable(),
-    images: z
-      .array(
-        z.object({
-          id: z.string(),
-          url: z.url(),
-          favorite: z.boolean(),
-        }),
-      )
-      .nullable(),
+    /** In display order; the first image is the cover. */
+    images: z.array(
+      z.object({
+        id: z.uuid(),
+        url: z.url(),
+      }),
+    ),
     ingredientGroups: z.array(
       z.object({
         id: z.string(),
@@ -59,7 +57,8 @@ export const recipeSchema = z
     ),
     tags: z.array(tagSchema),
     nutrition: nutritionSchema.optional(),
-    usesRecipes: z.array(z.string()).optional(),
+    /** Recipes this recipe uses, such as a sauce, in display order. */
+    linkedRecipeIds: z.array(z.uuid()),
   })
   .meta({
     id: 'Recipe',

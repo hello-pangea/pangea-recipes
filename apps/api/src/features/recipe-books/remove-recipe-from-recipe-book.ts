@@ -12,7 +12,7 @@ export async function removeRecipeFromRecipeBook(
   );
   if (authorization.kind !== 'authorized') return authorization;
 
-  await database.recipesOnRecipeBooks.deleteMany({ where: { recipeBookId, recipeId } });
+  await database.recipeBookRecipe.deleteMany({ where: { recipeBookId, recipeId } });
 
   const recipeBook = await database.recipeBook.findUniqueOrThrow({
     where: { id: recipeBookId },

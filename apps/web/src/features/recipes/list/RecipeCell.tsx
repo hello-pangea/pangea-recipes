@@ -57,9 +57,9 @@ export function RecipeCell({ recipe, onRemoveFromRecipeBook, compact }: Props) {
     }
   };
 
-  const coverImage = recipe.images?.at(0)?.url ?? '/assets/recipe.jpg';
+  const coverImage = recipe.images.at(0)?.url ?? '/assets/recipe.jpg';
 
-  const totalTime = (recipe.cookTime ?? 0) + (recipe.prepTime ?? 0);
+  const totalTime = (recipe.cookTimeSeconds ?? 0) + (recipe.prepTimeSeconds ?? 0);
 
   return (
     <>

@@ -14,7 +14,7 @@ export const importRecipeQuickContract = defineContract('recipe-imports/quick', 
     problems: [recipeImportProblems.invalidUrl],
     success: {
       202: z.object({
-        recipeImportId: z.uuidv4(),
+        recipeImportId: z.uuid(),
       }),
     },
   }),

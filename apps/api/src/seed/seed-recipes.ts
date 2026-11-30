@@ -7,8 +7,8 @@ const minutes = (count: number) => count * 60;
 const autumnSoup: SeedRecipe = {
   name: 'Roasted Autumn Squash Soup',
   description: 'A velvety soup with roasted squash, carrot, and a little smoked paprika.',
-  prepTime: minutes(15),
-  cookTime: minutes(45),
+  prepTimeSeconds: minutes(15),
+  cookTimeSeconds: minutes(45),
   servings: 4,
   favorite: true,
   ingredientGroups: [
@@ -40,8 +40,8 @@ const autumnSoup: SeedRecipe = {
 const stirFry: SeedRecipe = {
   name: 'Tofu and Bell Pepper Stir-Fry',
   description: 'Crispy tofu with peppers in a garlicky soy glaze.',
-  prepTime: minutes(10),
-  cookTime: minutes(15),
+  prepTimeSeconds: minutes(10),
+  cookTimeSeconds: minutes(15),
   servings: 3,
   ingredientGroups: [
     {
@@ -75,8 +75,8 @@ const stirFry: SeedRecipe = {
 
 const macAndCheese: SeedRecipe = {
   name: 'Stovetop Mac and Cheese',
-  prepTime: minutes(5),
-  cookTime: minutes(20),
+  prepTimeSeconds: minutes(5),
+  cookTimeSeconds: minutes(20),
   servings: 4,
   tryLater: true,
   ingredientGroups: [
@@ -105,8 +105,8 @@ const macAndCheese: SeedRecipe = {
 
 const bread: SeedRecipe = {
   name: 'Simple Sandwich Bread',
-  prepTime: minutes(20),
-  cookTime: minutes(35),
+  prepTimeSeconds: minutes(20),
+  cookTimeSeconds: minutes(35),
   servings: 12,
   ingredientGroups: [
     {
@@ -133,8 +133,8 @@ const bread: SeedRecipe = {
 
 const coffeeCake: SeedRecipe = {
   name: 'Cinnamon Coffee Cake',
-  prepTime: minutes(20),
-  cookTime: minutes(40),
+  prepTimeSeconds: minutes(20),
+  cookTimeSeconds: minutes(40),
   servings: 9,
   ingredientGroups: [
     {
@@ -170,7 +170,7 @@ const coffeeCake: SeedRecipe = {
 
 const latte: SeedRecipe = {
   name: 'Maple Oat Latte',
-  prepTime: minutes(5),
+  prepTimeSeconds: minutes(5),
   servings: 1,
   ingredientGroups: [
     {

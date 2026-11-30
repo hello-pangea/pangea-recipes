@@ -1,4 +1,4 @@
-import type { RecipeBookRole } from '@repo/features/recipe-books/contracts';
+import type { RecipeBookRole, RecipeBookVisibility } from '@repo/features/recipe-books/contracts';
 
 const roleRank = { viewer: 0, editor: 1, owner: 2 } as const satisfies Record<
   RecipeBookRole,
@@ -6,14 +6,14 @@ const roleRank = { viewer: 0, editor: 1, owner: 2 } as const satisfies Record<
 >;
 
 export interface RecipeBookAccess {
-  access: 'public' | 'private';
+  visibility: RecipeBookVisibility;
   /** The user's role, or null when they are not a member. */
   role: RecipeBookRole | null;
 }
 
 /** Public books are readable by any signed-in user; private books only by members. */
-export function canReadRecipeBook({ access, role }: RecipeBookAccess) {
-  return access === 'public' || role !== null;
+export function canReadRecipeBook({ visibility, role }: RecipeBookAccess) {
+  return visibility === 'public' || role !== null;
 }
 
 export function hasRecipeBookRole(role: RecipeBookRole | null, minimum: RecipeBookRole) {

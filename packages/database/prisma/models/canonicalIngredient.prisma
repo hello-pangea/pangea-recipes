@@ -1,26 +1,34 @@
+/// A shared, admin-curated ingredient such as "carrot". Recipe ingredients link to one by name or
+/// alias to show its icon (`apps/api/src/features/recipes/canonical-ingredient-matching.ts`).
 model CanonicalIngredient {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  /// Unique on its own, but not checked against alias names.
   name String @unique
 
   iconId String? @map("icon_id") @db.Uuid
-  icon   Image?  @relation(fields: [iconId], references: [id])
+  icon   Image?  @relation(fields: [iconId], references: [id], onDelete: SetNull)
 
   aliases     CanonicalIngredientAlias[]
   ingredients Ingredient[]
 
+  @@index([iconId])
   @@map("canonical_ingredients")
 }
 
+/// Another name that matches a canonical ingredient, such as "carrots".
 model CanonicalIngredientAlias {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  /// Unique across all aliases.
   name String @unique
 
-  canonicalIngredient   CanonicalIngredient @relation(fields: [canonicalIngredientId], references: [id])
   canonicalIngredientId String              @map("canonical_ingredient_id") @db.Uuid
+  canonicalIngredient   CanonicalIngredient @relation(fields: [canonicalIngredientId], references: [id], onDelete: Cascade)
 
+  @@index([canonicalIngredientId])
   @@map("canonical_ingredient_aliases")
 }

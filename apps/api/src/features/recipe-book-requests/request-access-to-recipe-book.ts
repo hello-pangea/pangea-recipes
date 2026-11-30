@@ -1,4 +1,5 @@
 import { RequestToJoinRecipeBookEmail } from '@repo/email';
+import { isUniqueConstraintViolation } from '#/lib/prisma-errors.ts';
 import type { AppServices } from '#/server/app-services.ts';
 
 /**
@@ -16,7 +17,7 @@ export async function requestAccessToRecipeBook(
       members: {
         select: { userId: true, role: true, user: { select: { email: true, name: true } } },
       },
-      requests: { where: { userId, acceptedAt: null, declinedAt: null }, select: { id: true } },
+      requests: { where: { userId, status: 'pending' }, select: { id: true } },
     },
   });
 
@@ -30,7 +31,13 @@ export async function requestAccessToRecipeBook(
     where: { id: userId },
     select: { name: true },
   });
-  await database.recipeBookRequest.create({ data: { recipeBookId, userId } });
+  try {
+    await database.recipeBookRequest.create({ data: { recipeBookId, userId } });
+  } catch (error) {
+    // A concurrent request won the one-pending-request-per-user unique index.
+    if (isUniqueConstraintViolation(error)) return { kind: 'already-requested' } as const;
+    throw error;
+  }
 
   for (const owner of book.members.filter((member) => member.role === 'owner')) {
     await emailSender.send({

@@ -10,8 +10,8 @@ test.for([
   ['public', null, true],
   ['private', null, false],
   ['private', 'viewer', true],
-] as const)('reads a %s book as %s: %s', ([access, role, expected]) => {
-  expect(canReadRecipeBook({ access, role })).toBe(expected);
+] as const)('reads a %s book as %s: %s', ([visibility, role, expected]) => {
+  expect(canReadRecipeBook({ visibility, role })).toBe(expected);
 });
 
 test.for([

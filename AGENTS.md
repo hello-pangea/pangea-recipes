@@ -45,7 +45,7 @@ Rationale, examples, and the canonical layout: [`docs/feature-architecture.md`](
 ## Recipe Book Access
 
 - A recipe belongs to the user who created it. Only that user may update or delete it. Anyone with the link may read a single recipe (`GET /recipes/:id` needs no session), but lists are scoped: `GET /recipes` returns the caller's recipes, or a book's recipes when the caller may read the book.
-- Books have `public` or `private` access. Any signed-in user may read a public book; only members may read a private one. A private book the caller cannot read answers `RECIPE_BOOK_NOT_FOUND`, never a 403, so its existence does not leak.
+- A book's `visibility` is `public` or `private`. Any signed-in user may read a public book; only members may read a private one. A private book the caller cannot read answers `RECIPE_BOOK_NOT_FOUND`, never a 403, so its existence does not leak.
 - Roles: viewers read and may leave; editors also edit the book, add and remove recipes, invite members, resolve join requests, and remove non-owners; owners also delete the book, grant `owner`, and remove owners. Resolve access with `authorizeRecipeBook` and the predicates in `recipe-book-roles.ts`; do not re-derive role checks in a use case.
 - Invite emails and join requests are visible only to editors and owners; `serializeRecipeBook` takes the viewer's role and hides them from everyone else.
 - Inviting an email without an account stores a `RecipeBookInvite`; Better Auth's user-created hook claims every unclaimed invite for that email. Email delivery is a notification: a failed send never fails the request.
@@ -59,7 +59,8 @@ Rationale, examples, and the canonical layout: [`docs/feature-architecture.md`](
 ## Database Changes
 
 - Prisma models are split by domain under [`packages/database/prisma/models`](packages/database/prisma/models). Add schema changes to the owning model file and follow [`docs/database-conventions.md`](docs/database-conventions.md).
-- Generate the client with `pnpm db:generate`; format the schema with `pnpm --filter @repo/database db:format`. Create development migrations with `pnpm db:migrate` and commit them.
+- Generate the client with `pnpm db:generate`; format the schema with `pnpm --filter @repo/database db:format`. Create development migrations with `pnpm db:migrate --create-only --name <change>`, then review and hand-edit the SQL before applying and committing it. Follow the migration checklist in the conventions doc: Prisma writes renames as DROP + ADD (data loss) and type changes without `USING`.
+- Every relation declares `onDelete`, every foreign key is indexed, and ids are uuidv7 (contracts use `z.uuid()`, never `z.uuidv4()`). The database requires PostgreSQL 18.
 - After renaming a column, search for the old name, including raw SQL: Prisma accepts stale keys in inline `select` and `data` arguments without a type error.
 
 ## Generated Files

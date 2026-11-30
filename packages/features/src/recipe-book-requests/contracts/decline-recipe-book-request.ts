@@ -8,7 +8,7 @@ import { recipeBookRequestProblems } from './recipe-book-request-problems.ts';
 export const declineRecipeBookRequestContract = defineContract('recipe-book-requests/:id/decline', {
   method: 'post',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   response: apiResponses({
     base: sessionMutationErrorResponses,

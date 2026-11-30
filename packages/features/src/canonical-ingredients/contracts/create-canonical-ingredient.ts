@@ -6,7 +6,7 @@ import { canonicalIngredientSchema } from './canonical-ingredient.ts';
 
 export const canonicalIngredientInputSchema = z.object({
   name: z.string().min(1),
-  iconId: z.uuidv4().optional(),
+  iconId: z.uuid().optional(),
   aliases: z.array(z.string().min(1)).optional(),
 });
 

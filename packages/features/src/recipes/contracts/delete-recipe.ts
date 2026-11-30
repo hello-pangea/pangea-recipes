@@ -6,7 +6,7 @@ import { recipeProblems } from './recipe-problems.ts';
 export const deleteRecipeContract = defineContract('recipes/:id', {
   method: 'delete',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   response: apiResponses({
     base: sessionMutationErrorResponses,

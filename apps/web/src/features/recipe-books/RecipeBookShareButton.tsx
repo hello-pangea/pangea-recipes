@@ -36,11 +36,11 @@ export function RecipeBookShareButton({ recipeBookId }: Props) {
   const isShared =
     recipeBook.members.length > 1 ||
     recipeBook.invites.length > 0 ||
-    recipeBook.access === 'public';
+    recipeBook.visibility === 'public';
 
   const sharedWithNumber = recipeBook.members.length + recipeBook.invites.length - 1;
 
-  const isPublic = recipeBook.access === 'public';
+  const isPublic = recipeBook.visibility === 'public';
 
   return (
     <>

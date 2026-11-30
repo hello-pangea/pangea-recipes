@@ -5,7 +5,7 @@ import { z } from 'zod';
  * is shared; the API declares the multipart body itself.
  */
 export const uploadedImageSchema = z.object({
-  imageId: z.uuidv4(),
+  imageId: z.uuid(),
   imageUrl: z.string(),
 });
 

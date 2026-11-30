@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { apiResponses, sessionMutationErrorResponses } from '../../contracts/api-problem.ts';
 import { defineContract } from '../../contracts/route-contracts.ts';
-import { recipeBookSchema } from './recipe-book.ts';
+import { recipeBookSchema, recipeBookVisibilitySchema } from './recipe-book.ts';
 
 export const recipeBookInputSchema = z.object({
   name: z.string().min(1),
   description: z.string().min(1).optional().nullable(),
-  access: z.enum(['private', 'public']).optional(),
+  visibility: recipeBookVisibilitySchema.optional(),
 });
 
 export const createRecipeBookContract = defineContract('recipe-books', {

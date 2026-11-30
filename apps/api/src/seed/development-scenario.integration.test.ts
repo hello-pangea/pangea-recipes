@@ -47,12 +47,12 @@ test('gives each shared-book member the documented role', async () => {
 test('leaves Casey with a pending request to join the private book', async () => {
   const request = await prisma.recipeBookRequest.findFirstOrThrow({
     where: { recipeBook: { name: privateBookName } },
-    select: { acceptedAt: true, declinedAt: true, user: { select: { email: true } } },
+    select: { status: true, resolvedAt: true, user: { select: { email: true } } },
   });
 
   expect(request).toStrictEqual({
-    acceptedAt: null,
-    declinedAt: null,
+    status: 'pending',
+    resolvedAt: null,
     user: { email: developmentPersonas.casey.email },
   });
 });

@@ -34,12 +34,22 @@ export const recipeRoutes: FastifyPluginAsyncZod = async function (fastify) {
       schema: { tags: [routeTag], summary: 'Create a recipe', ...createRecipeContract },
     },
     async (request, reply) => {
-      const recipe = await createRecipe(services, {
+      const result = await createRecipe(services, {
         input: request.body,
         userId: requireUserId(request),
       });
 
-      return reply.code(201).send({ recipe: await serializeRecipe(services, recipe) });
+      switch (result.kind) {
+        case 'created': {
+          return reply.code(201).send({ recipe: await serializeRecipe(services, result.recipe) });
+        }
+        case 'linked-recipe-invalid': {
+          throw apiProblem(recipeProblems.linkedRecipeInvalid);
+        }
+        case 'tag-not-found': {
+          throw apiProblem(recipeProblems.tagNotFound);
+        }
+      }
     },
   );
 
@@ -126,6 +136,12 @@ export const recipeRoutes: FastifyPluginAsyncZod = async function (fastify) {
         }
         case 'owner-required': {
           throw apiProblem(recipeProblems.recipeOwnerRequired);
+        }
+        case 'linked-recipe-invalid': {
+          throw apiProblem(recipeProblems.linkedRecipeInvalid);
+        }
+        case 'tag-not-found': {
+          throw apiProblem(recipeProblems.tagNotFound);
         }
       }
     },

@@ -97,7 +97,7 @@ export async function createServer({
 
     request.session = {
       userId: session.user.id,
-      accessRole: session.user.accessRole as User['accessRole'],
+      role: session.user.role as User['role'],
     };
   });
 

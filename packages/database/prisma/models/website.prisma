@@ -1,7 +1,9 @@
+/// A site recipes were imported from, keyed by host (`www.example.com`).
 model Website {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  /// URL host, including any port.
   host        String  @unique
   title       String?
   description String?
@@ -11,17 +13,19 @@ model Website {
   @@map("websites")
 }
 
+/// One page on a website. Recipes point here to show their source URL (`https://{host}{path}`).
 model WebsitePage {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  path String
-
-  website   Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
   websiteId String  @map("website_id") @db.Uuid
+  website   Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  /// URL pathname without the query string, starting with `/`.
+  path String
 
   recipes Recipe[]
 
-  @@unique([path, websiteId])
+  @@unique([websiteId, path])
   @@map("website_pages")
 }

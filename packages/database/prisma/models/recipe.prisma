@@ -1,175 +1,220 @@
+/// A recipe belongs to the user who created it; only that user may change or delete it. Anyone
+/// with the id may read it. Books share recipes through `RecipeBookRecipe` without copying them.
 model Recipe {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  /// The owner.
   userId String @map("user_id") @db.Uuid
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   name        String
   description String?
 
-  /// Time in seconds
-  cookTime Int? @map("cook_time")
-  /// Time in seconds
-  prepTime Int? @map("prep_time")
+  prepTimeSeconds Int? @map("prep_time_seconds")
+  cookTimeSeconds Int? @map("cook_time_seconds")
+  servings        Int?
 
-  servings Int?
+  /// When the owner flagged the recipe to try later; null when not flagged.
+  tryLaterAt  DateTime? @map("try_later_at") @db.Timestamptz(3)
+  /// When the owner favorited the recipe; null when not a favorite.
+  favoritedAt DateTime? @map("favorited_at") @db.Timestamptz(3)
 
-  tryLaterAt DateTime? @map("try_later_at")
-
-  favoritedAt DateTime? @map("favorited_at")
-
+  /// The web page the recipe was imported from.
   sourceWebsitePageId String?      @map("source_website_page_id") @db.Uuid
-  sourceWebsitePage   WebsitePage? @relation(fields: [sourceWebsitePageId], references: [id])
+  sourceWebsitePage   WebsitePage? @relation(fields: [sourceWebsitePageId], references: [id], onDelete: SetNull)
 
   ingredientGroups  IngredientGroup[]
   instructionGroups InstructionGroup[]
+  images            RecipeImage[]
+  tags              RecipeTag[]
+  nutrition         RecipeNutrition?
 
-  usesRecipes   LinkedRecipes[] @relation("UsesRecipes")
-  usedByRecipes LinkedRecipes[] @relation("Recipes")
+  /// Recipes this recipe uses, such as a sauce used by a lasagna.
+  linkedRecipes LinkedRecipe[] @relation("LinkedRecipeSource")
+  /// Recipes that use this recipe.
+  linkedFrom    LinkedRecipe[] @relation("LinkedRecipeTarget")
 
-  images RecipeImage[]
+  recipeBooks   RecipeBookRecipe[]
+  recipeImports RecipeImport[]
 
-  tags RecipeTag[]
-
-  recipeBooks RecipesOnRecipeBooks[]
-
-  nutrition RecipeNutrition?
-
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([sourceWebsitePageId])
   @@map("recipes")
 }
 
+/// An image shown on a recipe. The image at `position` 0 is the recipe's cover.
 model RecipeImage {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   recipeId String @map("recipe_id") @db.Uuid
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
-  image   Image  @relation(fields: [imageId], references: [id])
   imageId String @map("image_id") @db.Uuid
+  image   Image  @relation(fields: [imageId], references: [id], onDelete: Cascade)
 
-  favorite Boolean?
+  /// 0-based display order within the recipe.
+  position Int
 
-  @@unique([recipeId, imageId])
+  @@id([recipeId, imageId])
+  @@index([imageId])
   @@map("recipe_images")
 }
 
+/// A titled section of a recipe's ingredients, such as "For the sauce". `name` is null for a
+/// recipe's single untitled section.
 model IngredientGroup {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  name  String?
-  order Int
-
-  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   recipeId String @map("recipe_id") @db.Uuid
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  name     String?
+  /// 0-based display order within the recipe.
+  position Int
 
   ingredients Ingredient[]
 
+  @@index([recipeId, position])
   @@map("ingredient_groups")
 }
 
+/// One line of a recipe's ingredient list, as written ("1.5 cup carrots, diced").
 model Ingredient {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  ingredientGroup   IngredientGroup @relation(fields: [ingredientGroupId], references: [id], onDelete: Cascade)
   ingredientGroupId String          @map("ingredient_group_id") @db.Uuid
+  ingredientGroup   IngredientGroup @relation(fields: [ingredientGroupId], references: [id], onDelete: Cascade)
 
-  quantity Decimal?
+  name     String
+  /// Amount in `unit`; null for "to taste" ingredients.
+  quantity Float?
+  /// Free-form unit text; suggested values live in `@repo/features/units/contracts`.
+  unit     String?
+  notes    String?
+  /// 0-based display order within the group.
+  position Int
 
-  unit String?
-
-  name String
-
-  notes String?
-
-  order Int
-
-  canonicalIngredient   CanonicalIngredient? @relation(fields: [canonicalIngredientId], references: [id])
+  /// Best-effort match by name or alias, used for the ingredient's icon. Recomputed whenever the
+  /// recipe is saved; null when nothing matched.
   canonicalIngredientId String?              @map("canonical_ingredient_id") @db.Uuid
+  canonicalIngredient   CanonicalIngredient? @relation(fields: [canonicalIngredientId], references: [id], onDelete: SetNull)
 
+  @@index([ingredientGroupId, position])
+  @@index([canonicalIngredientId])
   @@map("ingredients")
 }
 
+/// A titled section of a recipe's steps. `name` is null for a recipe's single untitled section.
 model InstructionGroup {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  name  String?
-  order Int
-
-  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   recipeId String @map("recipe_id") @db.Uuid
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  name     String?
+  /// 0-based display order within the recipe.
+  position Int
 
   instructions Instruction[]
 
+  @@index([recipeId, position])
   @@map("instruction_groups")
 }
 
 model Instruction {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  text  String
-  order Int
-
-  instructionGroup   InstructionGroup @relation(fields: [instructionGroupId], references: [id], onDelete: Cascade)
   instructionGroupId String           @map("instruction_group_id") @db.Uuid
+  instructionGroup   InstructionGroup @relation(fields: [instructionGroupId], references: [id], onDelete: Cascade)
 
+  text     String
+  /// 0-based display order within the group.
+  position Int
+
+  @@index([instructionGroupId, position])
   @@map("instructions")
 }
 
-// Pivot table
-model LinkedRecipes {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+/// `recipe` uses `linkedRecipe` as a component, such as a lasagna that uses a sauce recipe. A
+/// recipe cannot link to itself (database check constraint).
+model LinkedRecipe {
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  recipe       Recipe @relation("Recipes", fields: [recipeId], references: [id], onDelete: Cascade)
-  recipeId     String @map("recipe_id") @db.Uuid
-  usesRecipe   Recipe @relation("UsesRecipes", fields: [usesRecipeId], references: [id])
-  usesRecipeId String @map("linked_recipe") @db.Uuid
+  recipeId String @map("recipe_id") @db.Uuid
+  recipe   Recipe @relation("LinkedRecipeSource", fields: [recipeId], references: [id], onDelete: Cascade)
 
+  linkedRecipeId String @map("linked_recipe_id") @db.Uuid
+  linkedRecipe   Recipe @relation("LinkedRecipeTarget", fields: [linkedRecipeId], references: [id], onDelete: Cascade)
+
+  /// 0-based display order within the recipe.
+  position Int
+
+  @@id([recipeId, linkedRecipeId])
+  @@index([linkedRecipeId])
   @@map("linked_recipes")
+}
+
+/// A user's label for their own recipes. Tag names are unique per user.
+model Tag {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Trimmed; matched case-sensitively.
+  name String
+
+  recipes RecipeTag[]
+
+  @@unique([userId, name])
+  @@map("tags")
 }
 
 model RecipeTag {
   recipeId String @map("recipe_id") @db.Uuid
-  tagId    String @map("tag_id") @db.Uuid
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
-  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  tagId String @map("tag_id") @db.Uuid
+  tag   Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([recipeId, tagId])
+  @@index([tagId])
   @@map("recipe_tags")
 }
 
+/// Nutrition per serving. Every value is optional; the unit is in the field name.
 model RecipeNutrition {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  recipeId String @unique @map("recipe_id") @db.Uuid
+  recipeId String @id @map("recipe_id") @db.Uuid
   recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
-  /// kilocalories (kcal)
+  /// Kilocalories (kcal).
   calories Int?
 
-  totalFatG       Decimal? @map("total_fat_g")
-  unsaturatedFatG Decimal? @map("unsaturated_fat_g")
-  saturatedFatG   Decimal? @map("saturated_fat_g")
-  transFatG       Decimal? @map("trans_fat_g")
+  totalFatG       Float? @map("total_fat_g")
+  unsaturatedFatG Float? @map("unsaturated_fat_g")
+  saturatedFatG   Float? @map("saturated_fat_g")
+  transFatG       Float? @map("trans_fat_g")
 
-  carbsG   Decimal? @map("carbs_g")
-  proteinG Decimal? @map("protein_g")
-  fiberG   Decimal? @map("fiber_g")
-  sugarG   Decimal? @map("sugar_g")
+  carbsG   Float? @map("carbs_g")
+  proteinG Float? @map("protein_g")
+  fiberG   Float? @map("fiber_g")
+  sugarG   Float? @map("sugar_g")
 
-  sodiumMg      Decimal? @map("sodium_mg")
-  ironMg        Decimal? @map("iron_mg")
-  calciumMg     Decimal? @map("calcium_mg")
-  potassiumMg   Decimal? @map("potassium_mg")
-  cholesterolMg Decimal? @map("cholesterol_mg")
+  sodiumMg      Float? @map("sodium_mg")
+  ironMg        Float? @map("iron_mg")
+  calciumMg     Float? @map("calcium_mg")
+  potassiumMg   Float? @map("potassium_mg")
+  cholesterolMg Float? @map("cholesterol_mg")
 
   @@map("recipe_nutrition")
 }

@@ -1,6 +1,6 @@
 import { prisma } from '@repo/database';
 import { afterAll, beforeEach, expect, test } from 'vitest';
-import { createTestUser, resetTestDatabase } from '#/test/database.ts';
+import { createTestRecipeBook, createTestUser, resetTestDatabase } from '#/test/database.ts';
 import { createTestApp, signIn } from '#/test/test-app.ts';
 
 const app = await createTestApp();
@@ -83,4 +83,48 @@ test('updates only the fields the caller sends', async () => {
       select: { name: true, accentColor: true },
     }),
   ).resolves.toStrictEqual({ name: user.name, accentColor: 'rose' });
+});
+
+test('deleting a user removes what they own and keeps what they shared', async () => {
+  const user = await createTestUser('leaving');
+  const other = await createTestUser('staying');
+  const book = await createTestRecipeBook(other.id, {
+    members: [{ userId: user.id, role: 'editor' }],
+  });
+  const recipe = await prisma.recipe.create({
+    data: {
+      userId: user.id,
+      name: 'Soup',
+      tags: { create: { tag: { create: { userId: user.id, name: 'soup' } } } },
+    },
+  });
+  await prisma.recipeImport.create({
+    data: { userId: user.id, url: 'https://example.com', recipeId: recipe.id },
+  });
+  const image = await prisma.image.create({
+    data: { key: 'images/transformed/x', userId: user.id },
+  });
+  await prisma.recipeBookInvite.create({
+    data: {
+      inviteeEmail: 'new@example.com',
+      recipeBookId: book.id,
+      invitedByUserId: user.id,
+      role: 'viewer',
+    },
+  });
+
+  await prisma.user.delete({ where: { id: user.id } });
+
+  await expect(prisma.recipe.count()).resolves.toBe(0);
+  await expect(prisma.tag.count()).resolves.toBe(0);
+  await expect(prisma.recipeImport.count()).resolves.toBe(0);
+  await expect(prisma.recipeBookMember.count({ where: { recipeBookId: book.id } })).resolves.toBe(
+    1,
+  );
+  await expect(
+    prisma.image.findUniqueOrThrow({ where: { id: image.id }, select: { userId: true } }),
+  ).resolves.toStrictEqual({ userId: null });
+  await expect(
+    prisma.recipeBookInvite.findFirstOrThrow({ select: { invitedByUserId: true } }),
+  ).resolves.toStrictEqual({ invitedByUserId: null });
 });

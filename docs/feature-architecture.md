@@ -169,7 +169,7 @@ export const recipeBookProblems = defineProblems({
 
 export const deleteRecipeBookContract = defineContract('recipe-books/:id', {
   method: 'delete',
-  params: z.object({ id: z.uuidv4() }),
+  params: z.object({ id: z.uuid() }),
   response: apiResponses({
     base: sessionMutationErrorResponses,
     problems: [recipeBookProblems.recipeBookNotFound, recipeBookProblems.ownerRequired],

@@ -7,7 +7,7 @@ import { publicProfileSchema } from './public-profile.ts';
 export const getPublicProfileContract = defineContract('profiles/:id', {
   method: 'get',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   response: apiResponses({
     base: optionalSessionQueryErrorResponses,

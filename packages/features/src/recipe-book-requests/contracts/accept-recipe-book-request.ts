@@ -9,7 +9,7 @@ import { recipeBookRequestProblems } from './recipe-book-request-problems.ts';
 export const acceptRecipeBookRequestContract = defineContract('recipe-book-requests/:id/accept', {
   method: 'post',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   body: z.object({
     role: recipeBookRoleSchema,

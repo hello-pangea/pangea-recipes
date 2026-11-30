@@ -73,7 +73,7 @@ export function Recipe({ readOnly, recipeId }: Props) {
 
   const moreMenuOpen = Boolean(moreMenuAnchorEl);
 
-  const coverImageUrl = recipe.images?.at(0)?.url;
+  const coverImageUrl = recipe.images.at(0)?.url;
 
   return (
     <>
@@ -274,7 +274,7 @@ export function Recipe({ readOnly, recipeId }: Props) {
                 </Popover>
               </Stack>
             </Grid>
-            {recipe.prepTime !== null && (
+            {recipe.prepTimeSeconds !== null && (
               <Grid size={1}>
                 <Stack spacing={1}>
                   <Stack
@@ -288,11 +288,11 @@ export function Recipe({ readOnly, recipeId }: Props) {
                     <BlenderRoundedIcon fontSize="small" />
                     <Typography variant="h3">Prep Time</Typography>
                   </Stack>
-                  <Typography>{secondsToTimeString(recipe.prepTime)}</Typography>
+                  <Typography>{secondsToTimeString(recipe.prepTimeSeconds)}</Typography>
                 </Stack>
               </Grid>
             )}
-            {recipe.cookTime !== null && (
+            {recipe.cookTimeSeconds !== null && (
               <Grid size={1}>
                 <Stack spacing={1}>
                   <Stack
@@ -306,7 +306,7 @@ export function Recipe({ readOnly, recipeId }: Props) {
                     <LocalFireDepartmentRoundedIcon fontSize="small" />
                     <Typography variant="h3">Cook Time</Typography>
                   </Stack>
-                  <Typography>{secondsToTimeString(recipe.cookTime)}</Typography>
+                  <Typography>{secondsToTimeString(recipe.cookTimeSeconds)}</Typography>
                 </Stack>
               </Grid>
             )}

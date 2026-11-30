@@ -239,7 +239,7 @@ export function Sidebar({ open, onClose, isSmallScreen }: Props) {
                 ))
               : undefined}
           </ListItem>
-          {user?.accessRole === 'admin' && (
+          {user?.role === 'admin' && (
             <ListItem
               icon={<CarrotIcon />}
               label="Canonical ingredients"

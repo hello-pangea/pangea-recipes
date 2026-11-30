@@ -22,7 +22,7 @@ export async function updateRecipeBook(
     data: {
       ...(updates.name !== undefined && { name: updates.name }),
       ...(updates.description !== undefined && { description: updates.description }),
-      ...(updates.access !== undefined && { access: updates.access }),
+      ...(updates.visibility !== undefined && { visibility: updates.visibility }),
     },
     select: recipeBookSelect,
   });

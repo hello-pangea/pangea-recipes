@@ -16,8 +16,10 @@ export { listRecipeBooksContract } from './list-recipe-books.ts';
 export {
   recipeBookRoleSchema,
   recipeBookSchema,
+  recipeBookVisibilitySchema,
   type RecipeBook,
   type RecipeBookRole,
+  type RecipeBookVisibility,
 } from './recipe-book.ts';
 export { recipeBookProblems } from './recipe-book-problems.ts';
 export { removeRecipeFromRecipeBookContract } from './remove-recipe-from-recipe-book.ts';

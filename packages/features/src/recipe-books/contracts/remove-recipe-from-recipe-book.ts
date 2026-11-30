@@ -10,8 +10,8 @@ export const removeRecipeFromRecipeBookContract = defineContract(
   {
     method: 'delete',
     params: z.object({
-      id: z.uuidv4(),
-      recipeId: z.uuidv4(),
+      id: z.uuid(),
+      recipeId: z.uuid(),
     }),
     response: apiResponses({
       base: sessionMutationErrorResponses,

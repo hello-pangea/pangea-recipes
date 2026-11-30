@@ -11,12 +11,12 @@ export function toIngredientRows(
   ingredients: readonly IngredientInput[],
   candidates: readonly CanonicalIngredientCandidate[],
 ) {
-  return ingredients.map((ingredient, order) => ({
+  return ingredients.map((ingredient, position) => ({
     name: ingredient.name,
     unit: ingredient.unit ?? null,
     quantity: ingredient.quantity ?? null,
     notes: ingredient.notes ?? null,
-    order,
+    position,
     canonicalIngredientId: matchCanonicalIngredient(ingredient.name, candidates)?.id ?? null,
   }));
 }

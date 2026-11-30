@@ -84,12 +84,12 @@ test('deletes one with aliases and unlinks the ingredients that used it', async 
     data: { name: 'scallion', aliases: { create: { name: 'green onion' } } },
   });
   const recipe = await createTestRecipe(admin.id);
-  const group = await prisma.ingredientGroup.create({ data: { recipeId: recipe.id, order: 0 } });
+  const group = await prisma.ingredientGroup.create({ data: { recipeId: recipe.id, position: 0 } });
   const ingredient = await prisma.ingredient.create({
     data: {
       ingredientGroupId: group.id,
       name: 'scallions',
-      order: 0,
+      position: 0,
       canonicalIngredientId: canonicalIngredient.id,
     },
   });

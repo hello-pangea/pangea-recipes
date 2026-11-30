@@ -31,7 +31,7 @@ export async function syncIngredientGroups(
     where: { recipeId, id: { notIn: [...keptIds].filter((id) => existingIds.has(id)) } },
   });
 
-  for (const [order, group] of groups.entries()) {
+  for (const [position, group] of groups.entries()) {
     const rows = toIngredientRows(group.ingredients, candidates);
 
     if (group.id && existingIds.has(group.id)) {
@@ -39,13 +39,13 @@ export async function syncIngredientGroups(
         where: { id: group.id },
         data: {
           name: group.name ?? null,
-          order,
+          position,
           ingredients: { deleteMany: {}, create: rows },
         },
       });
     } else if (!group.id) {
       await tx.ingredientGroup.create({
-        data: { recipeId, name: group.name ?? null, order, ingredients: { create: rows } },
+        data: { recipeId, name: group.name ?? null, position, ingredients: { create: rows } },
       });
     }
   }
@@ -66,10 +66,10 @@ export async function syncInstructionGroups(
     where: { recipeId, id: { notIn: [...keptIds].filter((id) => existingIds.has(id)) } },
   });
 
-  for (const [order, group] of groups.entries()) {
+  for (const [position, group] of groups.entries()) {
     const instructions = group.instructions.map((instruction, index) => ({
       text: instruction.text,
-      order: index,
+      position: index,
     }));
 
     if (group.id && existingIds.has(group.id)) {
@@ -77,13 +77,18 @@ export async function syncInstructionGroups(
         where: { id: group.id },
         data: {
           name: group.name ?? null,
-          order,
+          position,
           instructions: { deleteMany: {}, create: instructions },
         },
       });
     } else if (!group.id) {
       await tx.instructionGroup.create({
-        data: { recipeId, name: group.name ?? null, order, instructions: { create: instructions } },
+        data: {
+          recipeId,
+          name: group.name ?? null,
+          position,
+          instructions: { create: instructions },
+        },
       });
     }
   }

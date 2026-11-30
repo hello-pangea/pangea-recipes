@@ -84,7 +84,7 @@ export function CreateRecipePage({ defaultValues, updateRecipeId }: Props) {
             ],
           },
         ],
-        usesRecipes: [],
+        linkedRecipes: [],
         instructionGroups: [
           {
             id: null,
@@ -112,8 +112,8 @@ export function CreateRecipePage({ defaultValues, updateRecipeId }: Props) {
           body: {
             name: parsed.recipeName,
             description: emptyStringToNull(parsed.description),
-            prepTime: parsed.prepTime,
-            cookTime: parsed.cookTime,
+            prepTimeSeconds: parsed.prepTime,
+            cookTimeSeconds: parsed.cookTime,
             servings: parsed.servings ? Number.parseInt(parsed.servings) : null,
             tryLater: parsed.tryLater,
             favorite: parsed.favorite,
@@ -124,6 +124,7 @@ export function CreateRecipePage({ defaultValues, updateRecipeId }: Props) {
               instructions: ig.instructions,
             })),
             imageIds: parsed.image ? [parsed.image.id] : null,
+            linkedRecipeIds: parsed.linkedRecipes.map((linked) => linked.recipeId),
             nutrition: parsed.nutrition,
           },
         });
@@ -133,14 +134,15 @@ export function CreateRecipePage({ defaultValues, updateRecipeId }: Props) {
             name: parsed.recipeName,
             description: emptyStringToUndefined(parsed.description),
             websitePageId: parsed.websitePageId,
-            prepTime: parsed.prepTime,
-            cookTime: parsed.cookTime,
+            prepTimeSeconds: parsed.prepTime,
+            cookTimeSeconds: parsed.cookTime,
             servings: parsed.servings ? Number.parseInt(parsed.servings) : undefined,
             imageIds: parsed.image ? [parsed.image.id] : undefined,
             tryLater: parsed.tryLater,
             favorite: parsed.favorite,
             ingredientGroups: parsed.ingredientGroups,
             instructionGroups: parsed.instructionGroups,
+            linkedRecipeIds: parsed.linkedRecipes.map((linked) => linked.recipeId),
             nutrition: parsed.nutrition,
           },
         });
@@ -463,15 +465,15 @@ export function CreateRecipePage({ defaultValues, updateRecipeId }: Props) {
         <Typography variant="h2" sx={{ mb: 2 }}>
           Required recipes
         </Typography>
-        <form.Field name="usesRecipes" mode="array">
+        <form.Field name="linkedRecipes" mode="array">
           {(field) => {
             return (
               <>
                 <Grid container spacing={2} sx={{ mb: 3 }}>
-                  {field.state.value.map((usesRecipe, index) => {
+                  {field.state.value.map((linkedRecipe, index) => {
                     return (
                       <Grid
-                        key={usesRecipe.recipeId}
+                        key={linkedRecipe.recipeId}
                         size={{
                           xs: 12,
                           md: 4,
@@ -479,7 +481,7 @@ export function CreateRecipePage({ defaultValues, updateRecipeId }: Props) {
                         }}
                       >
                         <RequiredRecipeCard
-                          recipeId={usesRecipe.recipeId}
+                          recipeId={linkedRecipe.recipeId}
                           onRemove={() => {
                             field.removeValue(index);
                           }}
@@ -539,11 +541,15 @@ export function CreateRecipePage({ defaultValues, updateRecipeId }: Props) {
           form.setFieldValue('description', importedRecipe.description);
           form.setFieldValue(
             'cookTime',
-            importedRecipe.cookTime ? Math.round(importedRecipe.cookTime / 60).toString() : '',
+            importedRecipe.cookTimeSeconds
+              ? Math.round(importedRecipe.cookTimeSeconds / 60).toString()
+              : '',
           );
           form.setFieldValue(
             'prepTime',
-            importedRecipe.prepTime ? Math.round(importedRecipe.prepTime / 60).toString() : '',
+            importedRecipe.prepTimeSeconds
+              ? Math.round(importedRecipe.prepTimeSeconds / 60).toString()
+              : '',
           );
           form.setFieldValue('servings', importedRecipe.servings?.toString() ?? '');
           form.setFieldValue('websitePageId', websitePageId);
@@ -566,7 +572,7 @@ export function CreateRecipePage({ defaultValues, updateRecipeId }: Props) {
               instructions: ig.instructions.map((i) => ({ text: i })),
             })),
           );
-          form.setFieldValue('usesRecipes', []);
+          form.setFieldValue('linkedRecipes', []);
           form.setFieldValue('nutrition', importedRecipe.nutrition ?? undefined);
           form.setFieldValue('image', null);
         }}

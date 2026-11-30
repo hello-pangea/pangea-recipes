@@ -79,7 +79,7 @@ export function RecipeBookCard({ recipeBookId }: Props) {
             </RouterLink>
             {(recipeBook.members.length > 1 ||
               recipeBook.invites.length > 0 ||
-              recipeBook.access === 'public') && (
+              recipeBook.visibility === 'public') && (
               <Tooltip title="Shared">
                 <GroupRoundedIcon
                   sx={{

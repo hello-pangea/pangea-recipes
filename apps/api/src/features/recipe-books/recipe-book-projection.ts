@@ -7,10 +7,10 @@ export const recipeBookSelect = {
   createdAt: true,
   name: true,
   description: true,
-  access: true,
+  visibility: true,
   members: { select: { userId: true, role: true, user: { select: { name: true } } } },
   requests: {
-    where: { declinedAt: null, acceptedAt: null },
+    where: { status: 'pending' },
     select: { id: true, createdAt: true, userId: true, user: { select: { name: true } } },
   },
   recipes: { select: { recipeId: true } },
@@ -34,7 +34,7 @@ export function serializeRecipeBook(
     createdAt: book.createdAt,
     name: book.name,
     description: book.description,
-    access: book.access,
+    visibility: book.visibility,
     recipeIds: book.recipes.map((recipe) => recipe.recipeId),
     members: book.members.map((member) => ({
       userId: member.userId,

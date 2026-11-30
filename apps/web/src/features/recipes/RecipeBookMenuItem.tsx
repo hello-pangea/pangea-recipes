@@ -68,7 +68,7 @@ export function RecipeBookMenuItem({ book, recipeId }: Props) {
         )}
       </AnimatePresence>
       <ListItemText>{book.name}</ListItemText>
-      {book.access === 'public' ? (
+      {book.visibility === 'public' ? (
         <ListItemIcon>
           <PublicRoundedIcon fontSize="small" />
         </ListItemIcon>

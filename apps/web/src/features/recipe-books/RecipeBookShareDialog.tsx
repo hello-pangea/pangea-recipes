@@ -365,16 +365,16 @@ export function RecipeBookShareDialog({ recipeBookId, open, onClose }: Props) {
               <Avatar
                 sx={{
                   backgroundColor: (theme) =>
-                    recipeBook.access === 'public'
+                    recipeBook.visibility === 'public'
                       ? alpha(theme.palette.success.main, 0.1)
                       : alpha(theme.palette.text.primary, 0.1),
                   color: (theme) =>
-                    recipeBook.access === 'public'
+                    recipeBook.visibility === 'public'
                       ? theme.vars.palette.success.main
                       : theme.vars.palette.text.primary,
                 }}
               >
-                {recipeBook.access === 'public' ? <PublicRoundedIcon /> : <LockOutlinedIcon />}
+                {recipeBook.visibility === 'public' ? <PublicRoundedIcon /> : <LockOutlinedIcon />}
               </Avatar>
               <Box>
                 <Button
@@ -385,10 +385,10 @@ export function RecipeBookShareDialog({ recipeBookId, open, onClose }: Props) {
                     setGeneralAccessMenuAnchorEl(event.currentTarget);
                   }}
                 >
-                  {recipeBook.access === 'public' ? 'Anyone with the link' : 'Restricted'}
+                  {recipeBook.visibility === 'public' ? 'Anyone with the link' : 'Restricted'}
                 </Button>
                 <Typography variant="caption">
-                  {recipeBook.access === 'public'
+                  {recipeBook.visibility === 'public'
                     ? 'Anyone on the internet with the link can view'
                     : 'Only people with access can open with the link'}
                 </Typography>
@@ -578,14 +578,14 @@ export function RecipeBookShareDialog({ recipeBookId, open, onClose }: Props) {
         }}
       >
         <MenuItem
-          selected={recipeBook.access === 'private'}
+          selected={recipeBook.visibility === 'private'}
           onClick={() => {
             updateRecipeBook.mutate({
               params: {
                 id: recipeBookId,
               },
               body: {
-                access: 'private',
+                visibility: 'private',
               },
             });
 
@@ -598,14 +598,14 @@ export function RecipeBookShareDialog({ recipeBookId, open, onClose }: Props) {
           <ListItemText>Restricted</ListItemText>
         </MenuItem>
         <MenuItem
-          selected={recipeBook.access === 'public'}
+          selected={recipeBook.visibility === 'public'}
           onClick={() => {
             updateRecipeBook.mutate({
               params: {
                 id: recipeBookId,
               },
               body: {
-                access: 'public',
+                visibility: 'public',
               },
             });
 

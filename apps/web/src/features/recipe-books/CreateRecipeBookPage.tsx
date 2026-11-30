@@ -31,7 +31,7 @@ const formSchema = z.object({
     .string()
     .nullable()
     .transform((val) => (val === '' ? null : val)),
-  access: z.enum(['public', 'private']),
+  visibility: z.enum(['public', 'private']),
 });
 type RecipeBookFormInputs = z.infer<typeof formSchema>;
 
@@ -74,7 +74,7 @@ export function CreateRecipeBookPage({ defaultValues, updateRecipeBookId }: Prop
     defaultValues: defaultValues ?? {
       recipeBookName: '',
       description: '',
-      access: 'public',
+      visibility: 'public',
     },
     validators: {
       onSubmit: formSchema,
@@ -95,14 +95,14 @@ export function CreateRecipeBookPage({ defaultValues, updateRecipeBookId }: Prop
           body: {
             name: parsed.recipeBookName,
             description: emptyStringToUndefined(parsed.description),
-            access: parsed.access,
+            visibility: parsed.visibility,
           },
         });
       }
     },
   });
 
-  const access = useSelector(form.store, (state) => state.values.access);
+  const visibility = useSelector(form.store, (state) => state.values.visibility);
 
   return (
     <Page>
@@ -167,16 +167,16 @@ export function CreateRecipeBookPage({ defaultValues, updateRecipeBookId }: Prop
                 <Avatar
                   sx={{
                     backgroundColor: (theme) =>
-                      access === 'public'
+                      visibility === 'public'
                         ? alpha(theme.palette.success.main, 0.1)
                         : alpha(theme.palette.text.primary, 0.1),
                     color: (theme) =>
-                      access === 'public'
+                      visibility === 'public'
                         ? theme.vars.palette.success.main
                         : theme.vars.palette.text.primary,
                   }}
                 >
-                  {access === 'public' ? <PublicRoundedIcon /> : <LockOutlinedIcon />}
+                  {visibility === 'public' ? <PublicRoundedIcon /> : <LockOutlinedIcon />}
                 </Avatar>
                 <Box>
                   <Button
@@ -187,10 +187,10 @@ export function CreateRecipeBookPage({ defaultValues, updateRecipeBookId }: Prop
                       setGeneralAccessMenuAnchorEl(event.currentTarget);
                     }}
                   >
-                    {access === 'public' ? 'Anyone with the link' : 'Restricted'}
+                    {visibility === 'public' ? 'Anyone with the link' : 'Restricted'}
                   </Button>
                   <Typography variant="caption">
-                    {access === 'public'
+                    {visibility === 'public'
                       ? 'Anyone on the internet with the link can view'
                       : 'Only people with access can open with the link'}
                   </Typography>
@@ -227,9 +227,9 @@ export function CreateRecipeBookPage({ defaultValues, updateRecipeBookId }: Prop
         }}
       >
         <MenuItem
-          selected={access === 'private'}
+          selected={visibility === 'private'}
           onClick={() => {
-            form.setFieldValue('access', 'private');
+            form.setFieldValue('visibility', 'private');
 
             setGeneralAccessMenuAnchorEl(null);
           }}
@@ -240,9 +240,9 @@ export function CreateRecipeBookPage({ defaultValues, updateRecipeBookId }: Prop
           <ListItemText>Restricted</ListItemText>
         </MenuItem>
         <MenuItem
-          selected={access === 'public'}
+          selected={visibility === 'public'}
           onClick={() => {
-            form.setFieldValue('access', 'public');
+            form.setFieldValue('visibility', 'public');
 
             setGeneralAccessMenuAnchorEl(null);
           }}

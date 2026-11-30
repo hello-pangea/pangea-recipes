@@ -14,22 +14,22 @@ const instructionInputSchema = z.object({
   text: z.string().min(1),
 });
 
-export const recipeTagInputSchema = z.union([z.object({ id: z.uuidv4() }), createTagDtoSchema]);
+export const recipeTagInputSchema = z.union([z.object({ id: z.uuid() }), createTagDtoSchema]);
 
 export const createRecipeBodySchema = z.object({
   ...recipeSchema.pick({ name: true }).shape,
   ...recipeSchema
     .pick({
       description: true,
-      prepTime: true,
-      cookTime: true,
+      prepTimeSeconds: true,
+      cookTimeSeconds: true,
       servings: true,
-      usesRecipes: true,
+      linkedRecipeIds: true,
       nutrition: true,
     })
     .partial().shape,
-  imageIds: z.array(z.uuidv4()).optional(),
-  websitePageId: z.uuidv4().optional(),
+  imageIds: z.array(z.uuid()).optional(),
+  websitePageId: z.uuid().optional(),
   tryLater: z.boolean().optional(),
   favorite: z.boolean().optional(),
   ingredientGroups: z.array(
@@ -55,27 +55,27 @@ export const updateRecipeBodySchema = z
     ...recipeSchema.pick({
       name: true,
       description: true,
-      prepTime: true,
-      cookTime: true,
+      prepTimeSeconds: true,
+      cookTimeSeconds: true,
       servings: true,
     }).shape,
-    usesRecipes: createRecipeBodySchema.shape.usesRecipes,
+    linkedRecipeIds: createRecipeBodySchema.shape.linkedRecipeIds,
     tags: createRecipeBodySchema.shape.tags,
     tryLater: z.boolean().optional(),
     favorite: z.boolean().optional(),
-    imageIds: z.array(z.uuidv4()).nullable().optional(),
+    imageIds: z.array(z.uuid()).nullable().optional(),
     ingredientGroups: z.array(
       z.object({
-        id: z.uuidv4().optional(),
+        id: z.uuid().optional(),
         name: z.string().min(1).nullable().optional(),
-        ingredients: z.array(ingredientInputSchema.extend({ id: z.uuidv4().optional() })),
+        ingredients: z.array(ingredientInputSchema.extend({ id: z.uuid().optional() })),
       }),
     ),
     instructionGroups: z.array(
       z.object({
-        id: z.uuidv4().optional(),
+        id: z.uuid().optional(),
         name: z.string().min(1).nullable().optional(),
-        instructions: z.array(instructionInputSchema.extend({ id: z.uuidv4().optional() })),
+        instructions: z.array(instructionInputSchema.extend({ id: z.uuid().optional() })),
       }),
     ),
     nutrition: nutritionSchema.partial().optional(),

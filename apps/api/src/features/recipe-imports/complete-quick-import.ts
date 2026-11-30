@@ -21,13 +21,13 @@ export async function completeQuickImport(
   try {
     const { parsedRecipe, websitePage } = await readRecipeFromUrl(services, { url });
 
-    await createRecipe(services, {
+    const result = await createRecipe(services, {
       userId,
       input: {
         name: parsedRecipe.name,
         description: parsedRecipe.description,
-        cookTime: parsedRecipe.cookTime,
-        prepTime: parsedRecipe.prepTime,
+        cookTimeSeconds: parsedRecipe.cookTimeSeconds,
+        prepTimeSeconds: parsedRecipe.prepTimeSeconds,
         servings: parsedRecipe.servings,
         ingredientGroups: parsedRecipe.ingredientGroups,
         instructionGroups: parsedRecipe.instructionGroups.map((group) => ({
@@ -39,9 +39,13 @@ export async function completeQuickImport(
       },
     });
 
+    // An import never sends tags or linked recipes, so creation cannot be rejected.
+    if (result.kind !== 'created')
+      throw new Error(`Unexpected recipe creation result: ${result.kind}`);
+
     await database.recipeImport.update({
       where: { id: recipeImportId },
-      data: { status: 'complete' },
+      data: { status: 'complete', recipeId: result.recipe.id },
     });
 
     return { kind: 'complete' } as const;

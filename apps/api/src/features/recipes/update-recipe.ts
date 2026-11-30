@@ -1,24 +1,9 @@
-import type { Prisma } from '@repo/database';
 import type { UpdateRecipeBody } from '@repo/features/recipes/contracts';
 import type { AppServices } from '#/server/app-services.ts';
 import { nextFlagTimestamp } from './recipe-flags.ts';
+import { recipeImageRows, resolveTagIds, validateLinkedRecipeIds } from './recipe-links.ts';
 import { recipeSelect } from './recipe-projection.ts';
 import { syncIngredientGroups, syncInstructionGroups } from './sync-recipe-groups.ts';
-
-function tagChanges(
-  tags: NonNullable<UpdateRecipeBody['tags']>,
-  existingTagIds: readonly string[],
-): Prisma.RecipeTagUpdateManyWithoutRecipeNestedInput {
-  const keptIds = new Set(tags.flatMap((tag) => ('id' in tag ? [tag.id] : [])));
-  const added = tags.filter((tag) => !('id' in tag) || !existingTagIds.includes(tag.id));
-
-  return {
-    deleteMany: { tagId: { in: existingTagIds.filter((tagId) => !keptIds.has(tagId)) } },
-    create: added.map((tag) =>
-      'id' in tag ? { tag: { connect: { id: tag.id } } } : { tag: { create: { name: tag.name } } },
-    ),
-  };
-}
 
 /** Only the recipe's creator may change it. */
 export async function updateRecipe(
@@ -32,12 +17,19 @@ export async function updateRecipe(
         userId: true,
         tryLaterAt: true,
         favoritedAt: true,
-        tags: { select: { tagId: true } },
       },
     });
 
     if (!current) return { kind: 'not-found' } as const;
     if (current.userId !== userId) return { kind: 'owner-required' } as const;
+
+    const linkedRecipeIds =
+      updates.linkedRecipeIds &&
+      (await validateLinkedRecipeIds(tx, { linkedRecipeIds: updates.linkedRecipeIds, recipeId }));
+    if (linkedRecipeIds === null) return { kind: 'linked-recipe-invalid' } as const;
+
+    const tagIds = updates.tags && (await resolveTagIds(tx, { tags: updates.tags, userId }));
+    if (tagIds === null) return { kind: 'tag-not-found' } as const;
 
     if (updates.ingredientGroups) {
       await syncIngredientGroups(tx, { groups: updates.ingredientGroups, recipeId });
@@ -54,26 +46,25 @@ export async function updateRecipe(
       data: {
         ...(updates.name !== undefined && { name: updates.name }),
         ...(updates.description !== undefined && { description: updates.description }),
-        ...(updates.prepTime !== undefined && { prepTime: updates.prepTime }),
-        ...(updates.cookTime !== undefined && { cookTime: updates.cookTime }),
+        ...(updates.prepTimeSeconds !== undefined && { prepTimeSeconds: updates.prepTimeSeconds }),
+        ...(updates.cookTimeSeconds !== undefined && { cookTimeSeconds: updates.cookTimeSeconds }),
         ...(updates.servings !== undefined && { servings: updates.servings }),
         tryLaterAt: nextFlagTimestamp(updates.tryLater, current.tryLaterAt, now),
         favoritedAt: nextFlagTimestamp(updates.favorite, current.favoritedAt, now),
-        // Pre-existing behavior: these are linked-recipe row ids, not recipe ids.
-        ...(updates.usesRecipes && {
-          usesRecipes: { connect: updates.usesRecipes.map((id) => ({ id })) },
+        ...(linkedRecipeIds && {
+          linkedRecipes: {
+            deleteMany: {},
+            create: linkedRecipeIds.map((linkedRecipeId, position) => ({
+              linkedRecipeId,
+              position,
+            })),
+          },
         }),
-        ...(updates.tags && {
-          tags: tagChanges(
-            updates.tags,
-            current.tags.map((tag) => tag.tagId),
-          ),
+        ...(tagIds && {
+          tags: { deleteMany: {}, create: tagIds.map((tagId) => ({ tagId })) },
         }),
         ...(imageIds !== undefined && {
-          images: {
-            deleteMany: {},
-            ...(imageIds && { create: imageIds.map((imageId) => ({ imageId })) }),
-          },
+          images: { deleteMany: {}, create: recipeImageRows(imageIds ?? []) },
         }),
         ...(nutrition && {
           nutrition: {

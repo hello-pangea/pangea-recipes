@@ -7,7 +7,7 @@ import { canonicalIngredientProblems } from './canonical-ingredient-problems.ts'
 export const deleteCanonicalIngredientContract = defineContract('canonical-ingredients/:id', {
   method: 'delete',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   response: apiResponses({
     base: sessionMutationErrorResponses,

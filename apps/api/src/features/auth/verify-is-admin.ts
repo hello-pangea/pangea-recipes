@@ -6,7 +6,7 @@ import { verifySession } from './verify-session.ts';
 export async function verifyIsAdmin(request: FastifyRequest, reply: FastifyReply) {
   await verifySession(request, reply);
 
-  if (request.session?.accessRole !== 'admin') {
+  if (request.session?.role !== 'admin') {
     throw apiProblem(apiProblems.forbidden);
   }
 }

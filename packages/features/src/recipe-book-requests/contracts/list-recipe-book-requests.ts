@@ -7,8 +7,8 @@ import { recipeBookRequestSchema } from './recipe-book-request.ts';
 export const listRecipeBookRequestsContract = defineContract('recipe-book-requests', {
   method: 'get',
   querystring: z.object({
-    userId: z.uuidv4(),
-    recipeBookId: z.uuidv4(),
+    userId: z.uuid(),
+    recipeBookId: z.uuid(),
   }),
   response: apiResponses({
     base: sessionQueryErrorResponses,

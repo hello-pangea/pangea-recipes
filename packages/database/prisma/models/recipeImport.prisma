@@ -1,16 +1,26 @@
+/// A background "quick import": the API answers 202 with a `parsing` import, then saves the recipe
+/// and marks the import `complete` (with `recipeId`) or `failed` (with `error`).
 model RecipeImport {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   userId String @map("user_id") @db.Uuid
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   url String
 
   status RecipeImportStatus @default(parsing)
 
+  /// User-facing failure copy, set only when `status` is `failed`.
   error String?
 
+  /// The recipe the import created; null until `complete`, or after that recipe is deleted.
+  recipeId String? @map("recipe_id") @db.Uuid
+  recipe   Recipe? @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([recipeId])
   @@map("recipe_imports")
 }
 
@@ -18,4 +28,6 @@ enum RecipeImportStatus {
   parsing
   complete
   failed
+
+  @@map("recipe_import_status")
 }

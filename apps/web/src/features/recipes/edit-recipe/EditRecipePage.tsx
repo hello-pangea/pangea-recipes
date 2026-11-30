@@ -9,6 +9,7 @@ export function EditRecipePage() {
   const { recipeId } = route.useParams();
 
   const { data: recipe } = useSuspenseQuery(getRecipeQueryOptions(recipeId));
+  const coverImage = recipe.images.at(0);
 
   return (
     <CreateRecipePage
@@ -16,22 +17,16 @@ export function EditRecipePage() {
       defaultValues={{
         recipeName: recipe.name,
         description: recipe.description,
-        usesRecipes:
-          recipe.usesRecipes?.map((usedRecipeId) => ({
-            recipeId: usedRecipeId,
-          })) ?? [],
-        cookTime: recipe.cookTime === null ? '' : String(Math.round(recipe.cookTime / 60)),
-        prepTime: recipe.prepTime === null ? '' : String(Math.round(recipe.prepTime / 60)),
+        linkedRecipes: recipe.linkedRecipeIds.map((linkedRecipeId) => ({
+          recipeId: linkedRecipeId,
+        })),
+        cookTime:
+          recipe.cookTimeSeconds === null ? '' : String(Math.round(recipe.cookTimeSeconds / 60)),
+        prepTime:
+          recipe.prepTimeSeconds === null ? '' : String(Math.round(recipe.prepTimeSeconds / 60)),
         servings: recipe.servings ? String(recipe.servings) : '',
         tryLater: recipe.tryLaterAt !== null,
-        image: recipe.images?.at(0)
-          ? {
-              // @ts-expect-error Wait for typescript 5.5
-              url: recipe.images.at(0).url,
-              // @ts-expect-error Wait for typescript 5.5
-              id: recipe.images.at(0).id,
-            }
-          : null,
+        image: coverImage ? { url: coverImage.url, id: coverImage.id } : null,
         ingredientGroups: recipe.ingredientGroups.map((ingredientGroup) => ({
           id: ingredientGroup.id,
           name: ingredientGroup.name,

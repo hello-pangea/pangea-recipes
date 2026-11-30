@@ -8,10 +8,10 @@ import { recipeBookSchema } from './recipe-book.ts';
 export const addRecipeToRecipeBookContract = defineContract('recipe-books/:id/recipes', {
   method: 'post',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   body: z.object({
-    recipeId: z.uuidv4(),
+    recipeId: z.uuid(),
   }),
   response: apiResponses({
     base: sessionMutationErrorResponses,

@@ -23,7 +23,10 @@ async function createSeedRecipes(
   const clock = { now: () => new Date() };
 
   for (const input of recipes) {
-    created.push(await createRecipe({ clock, database }, { input, userId }));
+    const result = await createRecipe({ clock, database }, { input, userId });
+    if (result.kind !== 'created')
+      throw new Error(`Seed recipe "${input.name}" failed: ${result.kind}`);
+    created.push(result.recipe);
   }
 
   return created;
@@ -62,7 +65,7 @@ export async function seedDevelopmentScenario(database: Database) {
     data: {
       name: sharedBookName,
       description: 'Quick dinners the whole household cooks from.',
-      access: 'public',
+      visibility: 'public',
       members: {
         create: [
           { userId: avery.id, role: 'owner' },
@@ -89,7 +92,7 @@ export async function seedDevelopmentScenario(database: Database) {
     data: {
       name: privateBookName,
       description: 'Breads and cakes for slow weekends.',
-      access: 'private',
+      visibility: 'private',
       members: { create: { userId: avery.id, role: 'owner' } },
       recipes: {
         create: [bread, coffeeCake]

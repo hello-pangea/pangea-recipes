@@ -7,7 +7,7 @@ import { recipeBookProblems } from './recipe-book-problems.ts';
 export const deleteRecipeBookInviteContract = defineContract('recipe-books/:id/invitations', {
   method: 'delete',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   body: z.object({
     inviteeEmail: z.email(),

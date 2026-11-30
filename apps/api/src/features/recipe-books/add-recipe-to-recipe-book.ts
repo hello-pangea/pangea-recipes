@@ -18,7 +18,7 @@ export async function addRecipeToRecipeBook(
   }
 
   try {
-    await database.recipesOnRecipeBooks.create({ data: { recipeBookId, recipeId } });
+    await database.recipeBookRecipe.create({ data: { recipeBookId, recipeId } });
   } catch (error) {
     if (isUniqueConstraintViolation(error)) return { kind: 'already-in-book' } as const;
     throw error;

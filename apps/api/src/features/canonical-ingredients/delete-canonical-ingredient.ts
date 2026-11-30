@@ -8,12 +8,9 @@ export async function deleteCanonicalIngredient(
   { database }: Pick<AppServices, 'database'>,
   { canonicalIngredientId }: { canonicalIngredientId: string },
 ) {
-  return database.$transaction(async (tx) => {
-    await tx.canonicalIngredientAlias.deleteMany({ where: { canonicalIngredientId } });
-    const { count } = await tx.canonicalIngredient.deleteMany({
-      where: { id: canonicalIngredientId },
-    });
-
-    return count > 0;
+  const { count } = await database.canonicalIngredient.deleteMany({
+    where: { id: canonicalIngredientId },
   });
+
+  return count > 0;
 }

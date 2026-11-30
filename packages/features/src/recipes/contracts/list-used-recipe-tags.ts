@@ -7,7 +7,7 @@ import { tagSchema } from './tag.ts';
 export const listUsedRecipeTagsContract = defineContract('recipes/used-tags', {
   method: 'get',
   querystring: z.object({
-    userId: z.uuidv4().optional(),
+    userId: z.uuid().optional(),
   }),
   response: apiResponses({
     base: sessionQueryErrorResponses,

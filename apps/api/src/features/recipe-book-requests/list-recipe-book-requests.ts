@@ -6,7 +6,7 @@ export async function listRecipeBookRequests(
   { recipeBookId, userId }: { recipeBookId: string; userId: string },
 ) {
   const requests = await database.recipeBookRequest.findMany({
-    where: { recipeBookId, userId, acceptedAt: null, declinedAt: null },
+    where: { recipeBookId, userId, status: 'pending' },
     select: { id: true, createdAt: true, userId: true, user: { select: { name: true } } },
   });
 

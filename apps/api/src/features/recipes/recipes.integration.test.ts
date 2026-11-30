@@ -82,9 +82,9 @@ test("lists only the signed-in user's recipes without filters", async () => {
 test('hides the recipes of a private book from non-members', async () => {
   const owner = await createTestUser('owner');
   const outsider = await createTestUser('outsider');
-  const book = await createTestRecipeBook(owner.id, { access: 'private' });
+  const book = await createTestRecipeBook(owner.id, { visibility: 'private' });
   const recipe = await createTestRecipe(owner.id);
-  await prisma.recipesOnRecipeBooks.create({
+  await prisma.recipeBookRecipe.create({
     data: { recipeBookId: book.id, recipeId: recipe.id },
   });
   const session = await signIn(app, outsider.email);
@@ -142,4 +142,156 @@ test('lets the owner delete their recipe', async () => {
 
   expect(response.statusCode).toBe(204);
   await expect(prisma.recipe.count({ where: { id: recipe.id } })).resolves.toBe(0);
+});
+
+test('links recipes by recipe id, in order, and replaces the links on edit', async () => {
+  const owner = await createTestUser('owner');
+  const sauce = await createTestRecipe(owner.id, 'Sauce');
+  const pasta = await createTestRecipe(owner.id, 'Pasta');
+  const session = await signIn(app, owner.email);
+
+  const created = await app.inject(
+    session.withCookies({
+      method: 'POST',
+      url: '/recipes',
+      payload: {
+        name: 'Lasagna',
+        ingredientGroups: [],
+        instructionGroups: [],
+        linkedRecipeIds: [sauce.id, pasta.id, sauce.id],
+      },
+    }),
+  );
+
+  expect(created.statusCode).toBe(201);
+  const lasagna = created.json<{ recipe: { id: string; linkedRecipeIds: string[] } }>().recipe;
+  expect(lasagna.linkedRecipeIds).toStrictEqual([sauce.id, pasta.id]);
+
+  const updated = await app.inject(
+    session.withCookies({
+      method: 'PATCH',
+      url: `/recipes/${lasagna.id}`,
+      payload: { linkedRecipeIds: [pasta.id] },
+    }),
+  );
+
+  expect(
+    updated.json<{ recipe: { linkedRecipeIds: string[] } }>().recipe.linkedRecipeIds,
+  ).toStrictEqual([pasta.id]);
+});
+
+test('rejects linking a recipe to itself', async () => {
+  const owner = await createTestUser('owner');
+  const recipe = await createTestRecipe(owner.id);
+  const session = await signIn(app, owner.email);
+
+  const response = await app.inject(
+    session.withCookies({
+      method: 'PATCH',
+      url: `/recipes/${recipe.id}`,
+      payload: { linkedRecipeIds: [recipe.id] },
+    }),
+  );
+
+  expect(response.statusCode).toBe(400);
+  expect(response.json<{ code: string }>().code).toBe('RECIPE_LINKED_RECIPE_INVALID');
+});
+
+test("reuses the user's tag by name and keeps tags separate between users", async () => {
+  const owner = await createTestUser('owner');
+  const other = await createTestUser('other');
+  const ownerSession = await signIn(app, owner.email);
+  const otherSession = await signIn(app, other.email);
+  const create = (session: typeof ownerSession, name: string) =>
+    app.inject(
+      session.withCookies({
+        method: 'POST',
+        url: '/recipes',
+        payload: { name, ingredientGroups: [], instructionGroups: [], tags: [{ name: ' soup ' }] },
+      }),
+    );
+
+  await create(ownerSession, 'First');
+  await create(ownerSession, 'Second');
+  await create(otherSession, 'Theirs');
+
+  await expect(
+    prisma.tag.findMany({
+      select: { userId: true, name: true, _count: { select: { recipes: true } } },
+      orderBy: { user: { email: 'asc' } },
+    }),
+  ).resolves.toStrictEqual([
+    { userId: other.id, name: 'soup', _count: { recipes: 1 } },
+    { userId: owner.id, name: 'soup', _count: { recipes: 2 } },
+  ]);
+});
+
+test("rejects tagging a recipe with another user's tag", async () => {
+  const owner = await createTestUser('owner');
+  const other = await createTestUser('other');
+  const recipe = await createTestRecipe(owner.id);
+  const theirTag = await prisma.tag.create({ data: { userId: other.id, name: 'secret' } });
+  const session = await signIn(app, owner.email);
+
+  const response = await app.inject(
+    session.withCookies({
+      method: 'PATCH',
+      url: `/recipes/${recipe.id}`,
+      payload: { tags: [{ id: theirTag.id }] },
+    }),
+  );
+
+  expect(response.statusCode).toBe(400);
+  expect(response.json<{ code: string }>().code).toBe('RECIPE_TAG_NOT_FOUND');
+  await expect(prisma.recipeTag.count()).resolves.toBe(0);
+});
+
+test('stores images in the submitted order, cover first', async () => {
+  const owner = await createTestUser('owner');
+  const recipe = await createTestRecipe(owner.id);
+  const first = await prisma.image.create({ data: { key: 'images/transformed/a', public: true } });
+  const second = await prisma.image.create({ data: { key: 'images/transformed/b', public: true } });
+  const session = await signIn(app, owner.email);
+
+  // Serializing image URLs needs storage, which tests leave unconfigured.
+  await app.inject(
+    session.withCookies({
+      method: 'PATCH',
+      url: `/recipes/${recipe.id}`,
+      payload: { imageIds: [second.id, first.id] },
+    }),
+  );
+
+  await expect(
+    prisma.recipeImage.findMany({
+      where: { recipeId: recipe.id },
+      orderBy: { position: 'asc' },
+      select: { imageId: true, position: true },
+    }),
+  ).resolves.toStrictEqual([
+    { imageId: second.id, position: 0 },
+    { imageId: first.id, position: 1 },
+  ]);
+});
+
+test('advances updatedAt on every edit', async () => {
+  const owner = await createTestUser('owner');
+  const recipe = await createTestRecipe(owner.id);
+  const longAgo = new Date('2020-01-01T00:00:00.000Z');
+  await prisma.$executeRaw`UPDATE recipes SET updated_at = ${longAgo} WHERE id = ${recipe.id}::uuid`;
+  const session = await signIn(app, owner.email);
+
+  await app.inject(
+    session.withCookies({
+      method: 'PATCH',
+      url: `/recipes/${recipe.id}`,
+      payload: { name: 'New' },
+    }),
+  );
+
+  const { updatedAt } = await prisma.recipe.findUniqueOrThrow({
+    where: { id: recipe.id },
+    select: { updatedAt: true },
+  });
+  expect(updatedAt.getTime()).toBeGreaterThan(longAgo.getTime());
 });

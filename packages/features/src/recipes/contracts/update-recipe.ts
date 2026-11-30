@@ -8,12 +8,17 @@ import { recipeSchema } from './recipe.ts';
 export const updateRecipeContract = defineContract('recipes/:id', {
   method: 'patch',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   body: updateRecipeBodySchema,
   response: apiResponses({
     base: sessionMutationErrorResponses,
-    problems: [recipeProblems.recipeNotFound, recipeProblems.recipeOwnerRequired],
+    problems: [
+      recipeProblems.recipeNotFound,
+      recipeProblems.recipeOwnerRequired,
+      recipeProblems.linkedRecipeInvalid,
+      recipeProblems.tagNotFound,
+    ],
     success: {
       200: z.object({
         recipe: recipeSchema,

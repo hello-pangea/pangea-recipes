@@ -9,7 +9,7 @@ import { canonicalIngredientInputSchema } from './create-canonical-ingredient.ts
 export const updateCanonicalIngredientContract = defineContract('canonical-ingredients/:id', {
   method: 'patch',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   body: canonicalIngredientInputSchema.partial(),
   response: apiResponses({

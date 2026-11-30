@@ -22,14 +22,14 @@ export async function authorizeRecipeBook(
 ): Promise<RecipeBookAuthorization> {
   const book = await database.recipeBook.findUnique({
     where: { id: recipeBookId },
-    select: { access: true, members: { where: { userId }, select: { role: true } } },
+    select: { visibility: true, members: { where: { userId }, select: { role: true } } },
   });
 
   if (!book) return { kind: 'not-found' };
 
   const role = book.members[0]?.role ?? null;
 
-  if (!canReadRecipeBook({ access: book.access, role })) return { kind: 'not-found' };
+  if (!canReadRecipeBook({ visibility: book.visibility, role })) return { kind: 'not-found' };
   if (requires === 'editor' && !hasRecipeBookRole(role, 'editor')) {
     return { kind: 'editor-required' };
   }

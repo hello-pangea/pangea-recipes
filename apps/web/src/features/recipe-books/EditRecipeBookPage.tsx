@@ -16,7 +16,7 @@ export function EditRecipeBookPage() {
       defaultValues={{
         recipeBookName: recipeBook.name,
         description: recipeBook.description,
-        access: recipeBook.access,
+        visibility: recipeBook.visibility,
       }}
     />
   );

@@ -45,3 +45,29 @@ test("forbids listing another user's imports", async () => {
 
   expect(response.statusCode).toBe(403);
 });
+
+test('lists the recipe an import created, and keeps the import once that recipe is deleted', async () => {
+  const user = await createTestUser('cook');
+  const recipe = await prisma.recipe.create({ data: { userId: user.id, name: 'Soup' } });
+  await prisma.recipeImport.create({
+    data: {
+      userId: user.id,
+      url: 'https://example.com/soup',
+      status: 'complete',
+      recipeId: recipe.id,
+    },
+  });
+  const session = await signIn(app, user.email);
+  const list = () =>
+    app.inject(session.withCookies({ method: 'GET', url: `/recipe-imports?userId=${user.id}` }));
+
+  expect(
+    (await list()).json<{ recipeImports: { recipeId: string | null }[] }>().recipeImports,
+  ).toMatchObject([{ recipeId: recipe.id }]);
+
+  await prisma.recipe.delete({ where: { id: recipe.id } });
+
+  expect(
+    (await list()).json<{ recipeImports: { recipeId: string | null }[] }>().recipeImports,
+  ).toMatchObject([{ recipeId: null }]);
+});

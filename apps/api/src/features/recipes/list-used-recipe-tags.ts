@@ -1,14 +1,13 @@
 import type { AppServices } from '#/server/app-services.ts';
 
-/** Distinct tags on the user's recipes. */
+/** The user's tags that are on at least one of their recipes. */
 export async function listUsedRecipeTags(
   { database }: Pick<AppServices, 'database'>,
   { userId }: { userId: string },
 ) {
-  const recipeTags = await database.recipeTag.findMany({
-    where: { recipe: { userId } },
-    select: { tag: { select: { id: true, name: true } } },
+  return database.tag.findMany({
+    where: { userId, recipes: { some: {} } },
+    select: { id: true, name: true },
+    orderBy: { name: 'asc' },
   });
-
-  return [...new Map(recipeTags.map(({ tag }) => [tag.id, tag])).values()];
 }

@@ -8,7 +8,7 @@ import { recipeBookRequestProblems } from './recipe-book-request-problems.ts';
 export const requestAccessToRecipeBookContract = defineContract('recipe-book-requests', {
   method: 'post',
   body: z.object({
-    recipeBookId: z.uuidv4(),
+    recipeBookId: z.uuid(),
   }),
   response: apiResponses({
     base: sessionMutationErrorResponses,

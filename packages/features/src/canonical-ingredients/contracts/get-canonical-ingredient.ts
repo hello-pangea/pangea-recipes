@@ -7,7 +7,7 @@ import { canonicalIngredientSchema } from './canonical-ingredient.ts';
 export const getCanonicalIngredientContract = defineContract('canonical-ingredients/:id', {
   method: 'get',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   response: apiResponses({
     base: sessionQueryErrorResponses,

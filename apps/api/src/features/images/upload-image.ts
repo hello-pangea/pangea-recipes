@@ -19,7 +19,7 @@ async function readImage(file: MultipartFile) {
 /** Stores the upright original and an 800px JPEG; recipes display the JPEG. */
 export async function uploadImage(
   { database, storage }: Pick<AppServices, 'database' | 'storage'>,
-  { file }: { file: MultipartFile },
+  { file, userId }: { file: MultipartFile; userId: string },
 ) {
   const decoded = await readImage(file);
   if (!decoded) return { kind: 'unreadable' } as const;
@@ -40,7 +40,7 @@ export async function uploadImage(
   await storage.uploadFile({ buffer: resized, key, mimeType: 'image/jpeg', public: true });
 
   const image = await database.image.create({
-    data: { key, originalKey, public: true },
+    data: { key, originalKey, public: true, userId },
     select: { id: true },
   });
 
@@ -54,7 +54,7 @@ export async function uploadImage(
 /** Food icons are stored exactly as uploaded. */
 export async function uploadFoodIcon(
   { database, storage }: Pick<AppServices, 'database' | 'storage'>,
-  { file }: { file: MultipartFile },
+  { file, userId }: { file: MultipartFile; userId: string },
 ) {
   const key = `food-icons/${randomUUID()}`;
   await storage.uploadFile({
@@ -64,7 +64,10 @@ export async function uploadFoodIcon(
     public: true,
   });
 
-  const image = await database.image.create({ data: { key, public: true }, select: { id: true } });
+  const image = await database.image.create({
+    data: { key, public: true, userId },
+    select: { id: true },
+  });
 
   return { imageId: image.id, imageUrl: await storage.getFileUrl({ key, public: true }) };
 }

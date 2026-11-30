@@ -11,11 +11,11 @@ import { recipeBookRoleSchema } from './recipe-book.ts';
 export const inviteMembersToRecipeBookContract = defineContract('recipe-books/:id/members', {
   method: 'post',
   params: z.object({
-    id: z.uuidv4(),
+    id: z.uuid(),
   }),
   body: z.object({
     emails: z.array(z.email()).optional(),
-    userIds: z.array(z.uuidv4()).optional(),
+    userIds: z.array(z.uuid()).optional(),
     role: recipeBookRoleSchema,
   }),
   response: apiResponses({

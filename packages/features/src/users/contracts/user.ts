@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const userSchema = z
   .object({
-    id: z.uuidv4(),
+    id: z.uuid(),
 
     createdAt: z.coerce.date(),
 
@@ -13,7 +13,7 @@ export const userSchema = z
 
     image: z.string().nullable(),
 
-    accessRole: z.enum(['admin', 'user']),
+    role: z.enum(['admin', 'user']),
 
     themePreference: z.enum(['light', 'dark', 'system']),
 
@@ -34,7 +34,7 @@ export const userSchema = z
       'indigo',
       'violet',
       'purple',
-      'fuschia',
+      'fuchsia',
       'pink',
       'rose',
     ]),
