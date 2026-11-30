@@ -1,7 +1,7 @@
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import TimerRoundedIcon from '@mui/icons-material/TimerRounded';
 import { Box, IconButton, Stack, Typography } from '@mui/material';
-import { type RecipeProjected } from '@repo/features/recipes';
+import { type RecipeSummary } from '@repo/features/recipes/contracts';
 import { useState } from 'react';
 import { RouterCardActionArea } from '#/components/RouterCardActionArea';
 import { secondsToTimeString } from '#/utils/timeFormatting';
@@ -9,7 +9,7 @@ import { RecipeMoreMenu } from '../RecipeMoreMenu';
 import { RecipeDraggable } from './RecipeDraggable';
 
 interface Props {
-  recipe: RecipeProjected;
+  recipe: RecipeSummary;
   onRemoveFromRecipeBook?: () => void;
   compact?: boolean | undefined;
 }

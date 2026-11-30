@@ -1,7 +1,7 @@
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import { Box, Button, Typography } from '@mui/material';
-import { listRecipesQueryOptions, useUpdateRecipe } from '@repo/features/recipes';
+import { listRecipesQueryOptions, useUpdateRecipe } from '@repo/features/recipes/client';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';

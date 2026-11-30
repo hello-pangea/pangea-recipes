@@ -7,7 +7,7 @@ import {
   DialogTitle,
   Stack,
 } from '@mui/material';
-import { useUpdateUser } from '@repo/features/users';
+import { useUpdateUser } from '@repo/features/users/client';
 import { z } from 'zod';
 import { useSignedInUserId } from '#/features/auth/useSignedInUserId';
 import { useAppForm } from '#/hooks/form';
@@ -49,20 +49,22 @@ export function AddNameDialog({ open, onClose }: Props) {
   });
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        void form.handleSubmit();
+    <Dialog
+      open={open}
+      onClose={() => {
+        onClose(false);
       }}
+      maxWidth="xs"
+      fullWidth
     >
-      <Dialog
-        open={open}
-        onClose={() => {
-          onClose(false);
+      {/* The form lives inside the dialog: Dialog renders in a portal, so a form around it
+          would not contain the submit button in the DOM. */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          void form.handleSubmit();
         }}
-        maxWidth="xs"
-        fullWidth
       >
         <DialogTitle>Add your name</DialogTitle>
         <DialogContent>
@@ -73,18 +75,7 @@ export function AddNameDialog({ open, onClose }: Props) {
             <form.AppField
               name="name"
               children={(field) => (
-                <field.TextField
-                  label="Name"
-                  fullWidth
-                  autoComplete="name"
-                  required
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      void form.handleSubmit();
-                    }
-                  }}
-                />
+                <field.TextField label="Name" fullWidth autoComplete="name" required />
               )}
             />
           </Stack>
@@ -102,7 +93,7 @@ export function AddNameDialog({ open, onClose }: Props) {
             Save
           </Button>
         </DialogActions>
-      </Dialog>
-    </form>
+      </form>
+    </Dialog>
   );
 }

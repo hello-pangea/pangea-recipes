@@ -17,6 +17,7 @@ import { z } from 'zod';
 import { RouterLink } from '#/components/RouterLink';
 import { useAppForm } from '#/hooks/form';
 import { authClient } from './authClient';
+import { DevSignInPicker } from './DevSignInPicker';
 import { useSignIn } from './useSignIn';
 
 const formSchema = z.object({
@@ -218,6 +219,7 @@ export function SignInPage() {
             </Box>
           </Stack>
         </form>
+        {import.meta.env.DEV && <DevSignInPicker />}
       </Card>
     </Container>
   );

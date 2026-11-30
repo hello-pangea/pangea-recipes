@@ -14,7 +14,8 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { useSignedInUser, useUpdateUser, type User } from '@repo/features/users';
+import { useSignedInUser, useUpdateUser } from '@repo/features/users/client';
+import { type User } from '@repo/features/users/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Page } from '#/components/Page';
@@ -47,6 +48,8 @@ export function SettingsPage() {
   const { data: user } = useSignedInUser();
   const updateUser = useUpdateUser();
   const verifyEmail = useMutation({
+    // Better Auth errors are shown where the mutation is used.
+    meta: { handlesError: true },
     mutationFn: (data: { email: string; callbackURL: string }) => {
       return authClient.sendVerificationEmail(data, {
         onError: (ctx) => {

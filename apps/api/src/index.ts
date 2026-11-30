@@ -1,7 +1,7 @@
 import closeWithGrace from 'close-with-grace';
+import { shutdownBrowser } from '#/integrations/browser.ts';
 import { createServer } from '#/server/server.ts';
 import { config } from './config/config.ts';
-import { shutdownBrowser } from './lib/browser.ts';
 
 const server = await createServer();
 

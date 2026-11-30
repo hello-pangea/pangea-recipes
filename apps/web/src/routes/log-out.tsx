@@ -1,4 +1,4 @@
-import { getSignedInUserQueryOptions } from '@repo/features/users';
+import { getSignedInUserQueryOptions } from '@repo/features/users/client';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { authClient } from '#/features/auth/authClient';
 

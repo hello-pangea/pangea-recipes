@@ -1,4 +1,4 @@
-import { getSignedInUserQueryOptions } from '@repo/features/users';
+import { getSignedInUserQueryOptions } from '@repo/features/users/client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { authClient } from './authClient';
@@ -8,6 +8,8 @@ export function useSignIn() {
   const router = useRouter();
 
   return useMutation({
+    // Better Auth errors are shown where the mutation is used.
+    meta: { handlesError: true },
     onSuccess: async () => {
       await queryClient.resetQueries({
         queryKey: getSignedInUserQueryOptions().queryKey,

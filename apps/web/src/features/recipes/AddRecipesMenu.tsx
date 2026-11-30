@@ -14,7 +14,7 @@ import {
   TextField,
   type MenuProps,
 } from '@mui/material';
-import { listRecipesQueryOptions } from '@repo/features/recipes';
+import { listRecipesQueryOptions } from '@repo/features/recipes/client';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';

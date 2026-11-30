@@ -4,19 +4,30 @@ import helmet from '@fastify/helmet';
 import fastifyRateLimit from '@fastify/rate-limit';
 import fastifySensible from '@fastify/sensible';
 import { serializerCompiler, validatorCompiler } from '@fastify/type-provider-zod';
-import type { User } from '@repo/features/users';
+import { apiProblems } from '@repo/features/contracts';
+import type { User } from '@repo/features/users/contracts';
 import { fromNodeHeaders } from 'better-auth/node';
 import Fastify from 'fastify';
-import { auth } from '#/features/auth/betterAuth.ts';
-import { enablePrettyLogs } from '../config/config.ts';
-import { customOpenApi } from './customOpenApi.ts';
-import { routes } from './routes.ts';
+import { config, enablePrettyLogs } from '#/config/config.ts';
+import { apiProblem } from '#/lib/api-error.ts';
+import { productionAppServices, type AppServices } from '#/server/app-services.ts';
+import { customOpenApi } from '#/server/custom-open-api.ts';
+import { routes } from '#/server/routes.ts';
+import { securityErrorHandler } from '#/server/security-error-handler.ts';
 
-export async function createServer() {
-  console.log('\n🛠️ Setup: fastify server');
+export interface CreateServerOptions {
+  /** Pretty request logs; on by default outside production, off in tests. */
+  logger?: boolean;
+  /** Replace integrations in tests; defaults to the production graph. */
+  services?: AppServices;
+}
 
+export async function createServer({
+  logger = enablePrettyLogs,
+  services = productionAppServices,
+}: CreateServerOptions = {}) {
   const fastify = Fastify({
-    logger: enablePrettyLogs
+    logger: logger
       ? {
           transport: {
             target: 'pino-pretty',
@@ -29,6 +40,8 @@ export async function createServer() {
       : false,
   });
 
+  fastify.decorate('services', services);
+
   fastify.setValidatorCompiler(validatorCompiler);
   fastify.setSerializerCompiler(serializerCompiler);
 
@@ -40,8 +53,8 @@ export async function createServer() {
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
     origin: [
-      'http://localhost:3000',
-      'http://localhost:3001',
+      config.WEB_APP_URL,
+      config.API_URL,
       // any sub-domain (or the apex) of pangearecipes.com
       /^https?:\/\/([a-z0-9-]+\.)*pangearecipes\.com$/i,
     ],
@@ -74,7 +87,7 @@ export async function createServer() {
   // -
 
   fastify.addHook('onRequest', async (request) => {
-    const session = await auth.api.getSession({
+    const session = await services.auth.api.getSession({
       headers: fromNodeHeaders(request.headers),
     });
 
@@ -88,24 +101,9 @@ export async function createServer() {
     };
   });
 
-  fastify.setErrorHandler((error: Error & { statusCode?: number }, _request, reply) => {
-    console.error('Error:', error);
-
-    const statusCode = error.statusCode;
-
-    if (!statusCode || statusCode >= 500 || statusCode < 400) {
-      return reply.code(500).send({
-        error: 'Internal server error',
-        message: 'Something went wrong',
-        statusCode: 500,
-      });
-    } else {
-      return reply.code(statusCode).send({
-        error: error.name,
-        message: error.message,
-        statusCode: statusCode,
-      });
-    }
+  fastify.setErrorHandler(securityErrorHandler);
+  fastify.setNotFoundHandler(() => {
+    throw apiProblem(apiProblems.notFound);
   });
 
   // -

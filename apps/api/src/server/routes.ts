@@ -1,13 +1,14 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
-import { authRoutes } from '#/features/auth/authRoutes.ts';
-import { canonicalIngredientRoutes } from '#/features/canonical-ingredients/canonicalIngredientRoutes.ts';
-import { imageRoutes } from '#/features/images/imageRoutes.ts';
-import { profileRoutes } from '#/features/profiles/profileRoutes.ts';
-import { recipeBookRequestRoutes } from '#/features/recipe-book-requests/recipeBookRequestRoutes.ts';
-import { recipeBookRoutes } from '#/features/recipe-books/recipeBookRoutes.ts';
-import { userRoutes } from '#/features/users/userRoutes.ts';
-import { recipeImportRoutes } from '../features/recipe-imports/recipeImportRoutes.ts';
-import { recipeRoutes } from '../features/recipes/recipeRoutes.ts';
+import { z } from 'zod';
+import { authRoutes } from '#/features/auth/auth-routes.ts';
+import { canonicalIngredientRoutes } from '#/features/canonical-ingredients/canonical-ingredient-routes.ts';
+import { imageRoutes } from '#/features/images/image-routes.ts';
+import { profileRoutes } from '#/features/profiles/profile-routes.ts';
+import { recipeBookRequestRoutes } from '#/features/recipe-book-requests/recipe-book-request-routes.ts';
+import { recipeBookRoutes } from '#/features/recipe-books/recipe-book-routes.ts';
+import { recipeImportRoutes } from '#/features/recipe-imports/recipe-import-routes.ts';
+import { recipeRoutes } from '#/features/recipes/recipe-routes.ts';
+import { userRoutes } from '#/features/users/user-routes.ts';
 
 export const routes: FastifyPluginAsyncZod = async function (fastify) {
   await fastify.register(canonicalIngredientRoutes, {
@@ -23,6 +24,18 @@ export const routes: FastifyPluginAsyncZod = async function (fastify) {
   await fastify.register(imageRoutes, { prefix: '/images' });
   await fastify.register(userRoutes, { prefix: '/users' });
   await fastify.register(authRoutes);
+
+  fastify.get(
+    '/health',
+    {
+      schema: {
+        tags: ['Developer'],
+        summary: 'Health check',
+        response: { 200: z.object({ status: z.literal('ok') }) },
+      },
+    },
+    () => ({ status: 'ok' as const }),
+  );
 
   fastify.get(
     '/openapi-spec',

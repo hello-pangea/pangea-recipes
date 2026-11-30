@@ -8,7 +8,7 @@ import {
   useMediaQuery,
   type Theme,
 } from '@mui/material';
-import { useSignedInUser } from '@repo/features/users';
+import { useSignedInUser } from '@repo/features/users/client';
 import { Outlet } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { RouterLink } from '#/components/RouterLink';

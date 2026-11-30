@@ -7,7 +7,7 @@ import {
   getRecipeBookQueryOptions,
   useDeleteRecipeBook,
   useDeleteRecipeBookMember,
-} from '@repo/features/recipe-books';
+} from '@repo/features/recipe-books/client';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';

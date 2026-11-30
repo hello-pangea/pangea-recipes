@@ -9,9 +9,18 @@
   },
   "exports": "./src/index.ts",
   "scripts": {
-    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+    "clean": "rm -rf .turbo dist coverage coverage-integration",
+    "check:runtime-dependencies": "node src/scripts/assert-runtime-dependencies.ts",
+    "db:seed": "node --env-file=.env src/scripts/seed-development.ts",
     "dev": "node --watch --env-file=.env --import ./src/instrument.ts src/index.ts",
-    "start": "node --env-file=.env --import ./src/instrument.ts src/index.ts"
+    "start": "node --env-file=.env --import ./src/instrument.ts src/index.ts",
+    "smoke:routes": "node --eval \"await import('./src/server/routes.ts')\"",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e:seed": "node src/test/seed-e2e.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:integration:coverage": "vitest run --config vitest.integration.config.ts --coverage",
+    "test:watch": "vitest --watch"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",
@@ -45,7 +54,9 @@
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^26.6.11",
     "@types/turndown": "^5.0.6",
+    "@vitest/coverage-v8": "^5.1.2",
     "pino-pretty": "^13.2.0",
-    "typescript": "~7.0.2"
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
   }
 }

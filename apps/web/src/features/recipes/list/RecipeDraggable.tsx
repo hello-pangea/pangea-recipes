@@ -1,14 +1,14 @@
 import { draggable } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
 import { pointerOutsideOfPreview } from '@atlaskit/pragmatic-drag-and-drop/element/pointer-outside-of-preview';
 import { setCustomNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview';
-import { type RecipeProjected } from '@repo/features/recipes';
+import { type RecipeSummary } from '@repo/features/recipes/contracts';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DragPreview } from '#/components/DragPreview';
 import { useSignedInUserId } from '#/features/auth/useSignedInUserId';
 
 interface Props {
-  recipe: RecipeProjected;
+  recipe: RecipeSummary;
   children: React.ReactNode;
 }
 

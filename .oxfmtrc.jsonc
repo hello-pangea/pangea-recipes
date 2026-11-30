@@ -4,5 +4,5 @@
     "newlinesBetween": false,
   },
   "singleQuote": true,
-  "ignorePatterns": ["routeTree.gen.ts"],
+  "ignorePatterns": ["routeTree.gen.ts", "apps/web/src/test/public/mockServiceWorker.js"],
 }

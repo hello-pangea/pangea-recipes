@@ -25,9 +25,13 @@ import {
   ListItem as MuiListItem,
   Typography,
 } from '@mui/material';
-import { listRecipeBooksQueryOptions, useAddRecipeToRecipeBook } from '@repo/features/recipe-books';
-import { useUpdateRecipe, type RecipeProjected } from '@repo/features/recipes';
-import { useSignedInUser } from '@repo/features/users';
+import {
+  listRecipeBooksQueryOptions,
+  useAddRecipeToRecipeBook,
+} from '@repo/features/recipe-books/client';
+import { useUpdateRecipe } from '@repo/features/recipes/client';
+import { type RecipeSummary } from '@repo/features/recipes/contracts';
+import { useSignedInUser } from '@repo/features/users/client';
 import { useQuery } from '@tanstack/react-query';
 import { useRouterState, type LinkProps } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
@@ -69,7 +73,7 @@ export function Sidebar({ open, onClose, isSmallScreen }: Props) {
         if (sourceType === 'recipe' && targetType === 'recipe_book_sidebar') {
           console.log('DND: add recipe to recipe book');
 
-          const sourceRecipe = source.data['recipe'] as RecipeProjected;
+          const sourceRecipe = source.data['recipe'] as RecipeSummary;
           const targetRecipeBookId = target.data['recipeBookId'] as string;
 
           addRecipeToRecipeBook.mutate({
@@ -79,7 +83,7 @@ export function Sidebar({ open, onClose, isSmallScreen }: Props) {
             },
           });
         } else if (sourceType === 'recipe' && targetType === 'recipes_sidebar') {
-          const sourceRecipe = source.data['recipe'] as RecipeProjected;
+          const sourceRecipe = source.data['recipe'] as RecipeSummary;
 
           updateRecipe.mutate({
             params: { id: sourceRecipe.id },
@@ -88,7 +92,7 @@ export function Sidebar({ open, onClose, isSmallScreen }: Props) {
             },
           });
         } else if (sourceType === 'recipe' && targetType === 'try_later_sidebar') {
-          const sourceRecipe = source.data['recipe'] as RecipeProjected;
+          const sourceRecipe = source.data['recipe'] as RecipeSummary;
 
           updateRecipe.mutate({
             params: { id: sourceRecipe.id },
@@ -97,7 +101,7 @@ export function Sidebar({ open, onClose, isSmallScreen }: Props) {
             },
           });
         } else if (sourceType === 'recipe' && targetType === 'favorites_sidebar') {
-          const sourceRecipe = source.data['recipe'] as RecipeProjected;
+          const sourceRecipe = source.data['recipe'] as RecipeSummary;
 
           updateRecipe.mutate({
             params: { id: sourceRecipe.id },
@@ -166,7 +170,7 @@ export function Sidebar({ open, onClose, isSmallScreen }: Props) {
             canDrop={({ source }) => {
               return (
                 source.data['type'] === 'recipe' &&
-                Boolean((source.data['recipe'] as RecipeProjected).tryLaterAt)
+                Boolean((source.data['recipe'] as RecipeSummary).tryLaterAt)
               );
             }}
           />
@@ -184,7 +188,7 @@ export function Sidebar({ open, onClose, isSmallScreen }: Props) {
             canDrop={({ source }) => {
               return (
                 source.data['type'] === 'recipe' &&
-                !(source.data['recipe'] as RecipeProjected).favoritedAt
+                !(source.data['recipe'] as RecipeSummary).favoritedAt
               );
             }}
           />
@@ -202,7 +206,7 @@ export function Sidebar({ open, onClose, isSmallScreen }: Props) {
             canDrop={({ source }) => {
               return (
                 source.data['type'] === 'recipe' &&
-                !(source.data['recipe'] as RecipeProjected).tryLaterAt
+                !(source.data['recipe'] as RecipeSummary).tryLaterAt
               );
             }}
           />

@@ -28,10 +28,10 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material';
-import { numberToFraction } from '@repo/features';
-import { listCanonicalIngredientsQueryOptions } from '@repo/features/canonical-ingredients';
-import { defaultUnitOptions } from '@repo/features/units';
-import { useSignedInUser } from '@repo/features/users';
+import { listCanonicalIngredientsQueryOptions } from '@repo/features/canonical-ingredients/client';
+import { numberToFraction } from '@repo/features/units/contracts';
+import { defaultUnitOptions } from '@repo/features/units/contracts';
+import { useSignedInUser } from '@repo/features/users/client';
 import { useSelector } from '@tanstack/react-form';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';

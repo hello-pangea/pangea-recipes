@@ -6,15 +6,13 @@
   "type": "module",
   "exports": "./src/index.ts",
   "scripts": {
-    "prebuild": "pnpm db:generate",
-    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist && rm -rf prisma/generated",
+    "clean": "rm -rf .turbo dist coverage src/generated-prisma-client",
     "db:deploy": "prisma migrate deploy",
     "db:format": "prisma format",
     "db:generate": "prisma generate --no-hints",
     "db:migrate": "prisma migrate dev",
     "db:nuke": "docker compose down --volumes --remove-orphans",
     "db:reset": "prisma migrate reset",
-    "db:seed": "node --env-file=.env src/seed.ts",
     "db:setup": "pnpm run db:up && pnpm run db:deploy",
     "db:studio": "prisma studio",
     "db:up": "docker compose up -d postgres postgres_is_ready"

@@ -1,28 +1,55 @@
 {
-  "$schema": "https://turbo.build/schema.json",
+  "$schema": "https://turborepo.dev/schema.json",
+  "agentGuidance": false,
   "tasks": {
     "build": {
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "!.env.example"],
       "dependsOn": ["^build", "@repo/database#db:generate"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**"],
+      "env": ["NODE_ENV"]
     },
     "dev": {
       "dependsOn": ["^build"],
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": ["NODE_ENV"]
     },
     "clean": {
       "cache": false
     },
     "test": {
-      "dependsOn": []
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "!.env.example"],
+      "env": ["CI", "NODE_ENV"],
+      "outputLogs": "new-only"
     },
-    "db:generate": {},
-    "//#format:check": {},
-    "//#lint": {},
-    "//#lint:fix": {
-      "cache": false
+    "test:coverage": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "!.env.example"],
+      "env": ["CI", "NODE_ENV"],
+      "outputs": ["coverage/**"],
+      "outputLogs": "new-only"
+    },
+    "test:integration": {
+      "dependsOn": ["^build", "@repo/database#db:generate"],
+      "cache": false,
+      "passThroughEnv": ["CI", "NODE_ENV", "PG_DATABASE_URL", "PG_TEST_DATABASE_URL"]
+    },
+    "test:integration:coverage": {
+      "dependsOn": ["^build", "@repo/database#db:generate"],
+      "cache": false,
+      "outputs": ["coverage-integration/**"],
+      "passThroughEnv": ["CI", "NODE_ENV", "PG_DATABASE_URL", "PG_TEST_DATABASE_URL"]
+    },
+    "test:e2e": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["CI", "NODE_ENV", "PG_TEST_DATABASE_URL"]
+    },
+    "db:generate": {
+      "inputs": ["prisma/**/*.prisma", "prisma.config.ts"],
+      "outputs": ["src/generated-prisma-client/**"]
     }
   },
-  "ui": "tui"
+  "ui": "stream"
 }

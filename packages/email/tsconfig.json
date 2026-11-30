@@ -1,11 +1,6 @@
 {
-  "compilerOptions": {
-    "outDir": "dist",
-    "rootDir": "src",
-    "noEmit": false,
-    "allowImportingTsExtensions": false
-  },
+  "compilerOptions": {},
   "extends": "@repo/typescript-config/react-library.json",
-  "include": ["src"],
+  "include": ["src", "vitest.config.ts"],
   "exclude": ["**/node_modules", "**/.*/"]
 }

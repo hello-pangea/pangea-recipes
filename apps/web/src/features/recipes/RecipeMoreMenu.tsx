@@ -24,8 +24,9 @@ import {
   listRecipeBooksQueryOptions,
   useAddRecipeToRecipeBook,
   useCreateRecipeBook,
-} from '@repo/features/recipe-books';
-import { useDeleteRecipe, useUpdateRecipe, type RecipeProjected } from '@repo/features/recipes';
+} from '@repo/features/recipe-books/client';
+import { useDeleteRecipe, useUpdateRecipe } from '@repo/features/recipes/client';
+import { type RecipeSummary } from '@repo/features/recipes/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
@@ -33,7 +34,7 @@ import { useSignedInUserId } from '../auth/useSignedInUserId';
 import { RecipeBookMenuItem } from './RecipeBookMenuItem';
 
 interface Props extends Pick<MenuProps, 'anchorEl' | 'anchorReference' | 'anchorPosition'> {
-  recipe: RecipeProjected;
+  recipe: RecipeSummary;
   onClose: () => void;
   onDelete?: () => void;
   onRemoveFromRecipeBook?: (() => void) | undefined;

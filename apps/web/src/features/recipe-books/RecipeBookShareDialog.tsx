@@ -35,7 +35,7 @@ import {
 import {
   useAcceptRecipeBookRequest,
   useDeclineRecipeBookRequest,
-} from '@repo/features/recipe-book-requests';
+} from '@repo/features/recipe-book-requests/client';
 import {
   getRecipeBookQueryOptions,
   listRecipeBooksQueryOptions,
@@ -43,7 +43,7 @@ import {
   useDeleteRecipeBookMember,
   useInviteMembersToRecipeBook,
   useUpdateRecipeBook,
-} from '@repo/features/recipe-books';
+} from '@repo/features/recipe-books/client';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useSignedInUserId } from '../auth/useSignedInUserId';

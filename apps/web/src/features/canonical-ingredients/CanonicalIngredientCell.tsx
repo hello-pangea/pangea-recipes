@@ -11,10 +11,8 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import {
-  useDeleteCanonicalIngredient,
-  type CanonicalIngredient,
-} from '@repo/features/canonical-ingredients';
+import { useDeleteCanonicalIngredient } from '@repo/features/canonical-ingredients/client';
+import { type CanonicalIngredient } from '@repo/features/canonical-ingredients/contracts';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 

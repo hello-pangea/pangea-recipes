@@ -1,6 +1,6 @@
 import { useResizeObserver } from '@mantine/hooks';
 import { Box, Grid, Typography } from '@mui/material';
-import { listRecipeBooksQueryOptions } from '@repo/features/recipe-books';
+import { listRecipeBooksQueryOptions } from '@repo/features/recipe-books/client';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Page } from '#/components/Page';

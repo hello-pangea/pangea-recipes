@@ -4,22 +4,45 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/contracts/zod-registry.ts",
+    "./src/contracts/index.ts"
+  ],
   "exports": {
-    ".": "./src/index.ts",
-    "./*": "./src/*/index.ts"
+    "./contracts": "./src/contracts/index.ts",
+    "./client": "./src/client/index.ts",
+    "./dev": "./src/dev/index.ts",
+    "./*/contracts": "./src/*/contracts/index.ts",
+    "./*/client": "./src/*/client/index.ts"
   },
   "scripts": {
-    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist"
+    "clean": "rm -rf .turbo dist coverage",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest --watch"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.108.4",
-    "ky": "^2.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
+    "@tanstack/react-query": "^5.108.4",
     "@types/node": "^26.6.11",
-    "typescript": "~7.0.2"
+    "@vitest/coverage-v8": "^5.1.2",
+    "ky": "^2.2.0",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "ky": "^2.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-query": {
+      "optional": true
+    },
+    "ky": {
+      "optional": true
+    }
   }
 }

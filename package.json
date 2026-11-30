@@ -5,24 +5,34 @@
   "license": "AGPL-3.0-or-later",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "tools/*"
   ],
   "scripts": {
     "build": "turbo run build",
+    "check": "pnpm format:check && pnpm lint && pnpm check:api-runtime && pnpm test",
+    "check:api-runtime": "pnpm --filter api run check:runtime-dependencies && pnpm --filter api run smoke:routes",
+    "check:all": "pnpm format:check && pnpm lint && pnpm build && pnpm check:api-runtime && pnpm test:coverage && pnpm test:integration:coverage && pnpm test:e2e",
     "clean": "turbo run clean",
+    "clean:all": "pnpm clean && rm -rf node_modules apps/*/node_modules packages/*/node_modules tools/*/node_modules",
     "db:deploy": "turbo run db:deploy",
     "db:generate": "turbo run db:generate",
-    "db:migrate": "pnpm run -F=database db:migrate",
+    "db:migrate": "pnpm --filter @repo/database db:migrate",
     "db:nuke": "turbo run db:nuke",
-    "db:studio": "pnpm run -F=database db:studio",
-    "dev": "turbo run dev",
-    "dev:setup": "pnpm db:generate && pnpm --filter @repo/database db:setup && pnpm --filter @repo/database db:seed",
+    "db:seed": "pnpm --filter api db:seed",
+    "db:studio": "pnpm --filter @repo/database db:studio",
+    "dev": "turbo run dev --ui=tui",
+    "dev:setup": "pnpm db:generate && pnpm --filter @repo/database db:setup && pnpm db:seed",
+    "email:preview": "pnpm --filter @repo/email preview",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
-    "preview-emails": "pnpm run -F=email preview",
-    "test": "turbo run test"
+    "lint": "pnpm db:generate && oxlint",
+    "lint:fix": "pnpm db:generate && oxlint --fix",
+    "test": "turbo run test",
+    "test:coverage": "turbo run test:coverage",
+    "test:e2e": "turbo run test:e2e --filter=web",
+    "test:integration": "turbo run test:integration --filter=api",
+    "test:integration:coverage": "turbo run test:integration:coverage --filter=api"
   },
   "devDependencies": {
     "@tanstack/eslint-plugin-query": "^5.108.4",

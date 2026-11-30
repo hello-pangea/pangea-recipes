@@ -1,4 +1,4 @@
-import { listRecipeBooksQueryOptions } from '@repo/features/recipe-books';
+import { listRecipeBooksQueryOptions } from '@repo/features/recipe-books/client';
 import { createFileRoute } from '@tanstack/react-router';
 import { RecipeBooksPage } from '#/features/recipe-books/RecipeBooksPage';
 

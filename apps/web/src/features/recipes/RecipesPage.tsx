@@ -1,6 +1,6 @@
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import { Box, Button, Grid, Typography } from '@mui/material';
-import { listRecipesQueryOptions } from '@repo/features/recipes';
+import { listRecipesQueryOptions } from '@repo/features/recipes/client';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Page } from '#/components/Page';

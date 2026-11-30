@@ -11,6 +11,8 @@ const formSchema = z.object({
 
 export function ForgotPasswordPage() {
   const sendEmail = useMutation({
+    // Better Auth errors are shown where the mutation is used.
+    meta: { handlesError: true },
     mutationFn: (data: Parameters<typeof authClient.requestPasswordReset>[0]) => {
       return authClient.requestPasswordReset(data, {
         onError: (ctx) => {

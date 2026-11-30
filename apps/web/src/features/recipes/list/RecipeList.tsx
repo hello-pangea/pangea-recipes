@@ -1,17 +1,22 @@
 import { Stack } from '@mui/material';
-import { type RecipeProjected } from '@repo/features/recipes';
+import { usePendingRecipeDeletions } from '@repo/features/recipes/client';
+import { type RecipeSummary } from '@repo/features/recipes/contracts';
 import { RecipeCell } from './RecipeCell';
 
 interface Props {
-  recipes?: RecipeProjected[];
+  recipes?: RecipeSummary[];
   compact?: boolean;
   onRemoveFromRecipeBook?: (recipeId: string) => void;
 }
 
 export function RecipeList({ recipes, compact, onRemoveFromRecipeBook }: Props) {
+  // Recipes being deleted leave the list at once rather than after the server confirms.
+  const deleting = usePendingRecipeDeletions();
+  const visibleRecipes = recipes?.filter((recipe) => !deleting.has(recipe.id));
+
   return (
     <Stack>
-      {recipes?.map((recipe) => (
+      {visibleRecipes?.map((recipe) => (
         <RecipeCell
           key={recipe.id}
           recipe={recipe}

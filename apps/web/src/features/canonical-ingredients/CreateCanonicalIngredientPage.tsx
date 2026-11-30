@@ -5,7 +5,7 @@ import { Box, Button, IconButton, Stack, Typography, useTheme } from '@mui/mater
 import {
   useCreateCanonicalIngredient,
   useUpdateCanonicalIngredient,
-} from '@repo/features/canonical-ingredients';
+} from '@repo/features/canonical-ingredients/client';
 import { useSelector } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
 import Uppy, { type Meta } from '@uppy/core';
@@ -110,24 +110,20 @@ export function CreateCanonicalIngredientPage({
   const theme = useTheme();
 
   const canonicalIngredientCreator = useCreateCanonicalIngredient({
-    mutationConfig: {
-      onSuccess: () => {
-        toast.success('Canonical ingredient created');
-        uppy.clear();
-        form.reset();
-      },
+    onSuccess: () => {
+      toast.success('Canonical ingredient created');
+      uppy.clear();
+      form.reset();
     },
   });
 
   const canonicalIngredientUpdater = useUpdateCanonicalIngredient({
-    mutationConfig: {
-      onSuccess: () => {
-        toast.success('Canonical ingredient updated');
+    onSuccess: () => {
+      toast.success('Canonical ingredient updated');
 
-        void navigate({
-          to: `/app/canonical-ingredients`,
-        });
-      },
+      void navigate({
+        to: `/app/canonical-ingredients`,
+      });
     },
   });
 
