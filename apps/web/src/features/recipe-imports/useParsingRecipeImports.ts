@@ -13,6 +13,7 @@ export function useParsingRecipeImports({ enableRecipeRefreshing = false }: Opti
   const { data: recipeImports } = useQuery({
     ...listRecipeImportsQueryOptions({
       userId,
+      status: 'parsing',
     }),
     refetchInterval: (data) => {
       return (data.state.data?.length ?? 0) > 0 ? 1000 : false;
