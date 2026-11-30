@@ -7,8 +7,8 @@ import {
   getRecipeBookQueryOptions,
   useAddRecipeToRecipeBook,
   useRemoveRecipeFromRecipeBook,
-} from '@repo/features/recipe-books';
-import { listRecipesQueryOptions } from '@repo/features/recipes';
+} from '@repo/features/recipe-books/client';
+import { listRecipesQueryOptions } from '@repo/features/recipes/client';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { useState } from 'react';

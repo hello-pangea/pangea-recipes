@@ -8,7 +8,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { useImportRecipeQuick } from '@repo/features/recipe-imports';
+import { useImportRecipeQuick } from '@repo/features/recipe-imports/client';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -20,12 +20,10 @@ interface Props {
 export function QuickImportRecipeDialog({ open, onClose }: Props) {
   const [url, setUrl] = useState('');
   const importRecipeQuick = useImportRecipeQuick({
-    mutationConfig: {
-      onSuccess: () => {
-        toast.success('Importing recipe... This will take a few seconds');
+    onSuccess: () => {
+      toast.success('Importing recipe... This will take a few seconds');
 
-        onClose();
-      },
+      onClose();
     },
   });
   const textFieldRef = useRef<null | HTMLInputElement>(null);

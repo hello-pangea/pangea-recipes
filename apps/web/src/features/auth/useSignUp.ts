@@ -9,6 +9,8 @@ export function useSignUp() {
   const router = useRouter();
 
   return useMutation({
+    // Better Auth errors are shown where the mutation is used.
+    meta: { handlesError: true },
     onSuccess: async () => {
       await queryClient.resetQueries({
         queryKey: getSignedInUserQueryOptions().queryKey,

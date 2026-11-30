@@ -1,7 +1,7 @@
 import GroupRoundedIcon from '@mui/icons-material/GroupRounded';
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import { Box, Card, CircularProgress, IconButton, Stack, Tooltip } from '@mui/material';
-import { getRecipeBookQueryOptions } from '@repo/features/recipe-books';
+import { getRecipeBookQueryOptions } from '@repo/features/recipe-books/client';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';

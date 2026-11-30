@@ -15,7 +15,11 @@ import {
   Typography,
 } from '@mui/material';
 import { emptyStringToNull, emptyStringToUndefined } from '@repo/features/contracts';
-import { listRecipesQueryOptions, useCreateRecipe, useUpdateRecipe } from '@repo/features/recipes';
+import {
+  listRecipesQueryOptions,
+  useCreateRecipe,
+  useUpdateRecipe,
+} from '@repo/features/recipes/client';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -152,30 +156,26 @@ export function CreateRecipePage({ defaultValues, updateRecipeId }: Props) {
   );
 
   const createRecipe = useCreateRecipe({
-    mutationConfig: {
-      onSuccess: (newRecipe) => {
-        void navigate({
-          to: `/app/recipes/$recipeId`,
-          params: {
-            recipeId: newRecipe.id,
-          },
-        });
-      },
+    onSuccess: (newRecipe) => {
+      void navigate({
+        to: `/app/recipes/$recipeId`,
+        params: {
+          recipeId: newRecipe.id,
+        },
+      });
     },
   });
 
   const updateRecipe = useUpdateRecipe({
-    mutationConfig: {
-      onSuccess: (data) => {
-        toast.success('Recipe updated');
+    onSuccess: (data) => {
+      toast.success('Recipe updated');
 
-        void navigate({
-          to: `/app/recipes/$recipeId`,
-          params: {
-            recipeId: data.id,
-          },
-        });
-      },
+      void navigate({
+        to: `/app/recipes/$recipeId`,
+        params: {
+          recipeId: data.id,
+        },
+      });
     },
   });
 

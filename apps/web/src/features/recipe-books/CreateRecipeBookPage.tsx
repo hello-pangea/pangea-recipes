@@ -15,7 +15,7 @@ import {
   Typography,
 } from '@mui/material';
 import { emptyStringToUndefined } from '@repo/features/contracts';
-import { useCreateRecipeBook, useUpdateRecipeBook } from '@repo/features/recipe-books';
+import { useCreateRecipeBook, useUpdateRecipeBook } from '@repo/features/recipe-books/client';
 import { useSelector } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -47,30 +47,26 @@ export function CreateRecipeBookPage({ defaultValues, updateRecipeBookId }: Prop
   );
 
   const recipeBookCreator = useCreateRecipeBook({
-    mutationConfig: {
-      onSuccess: (createdRecipeBook) => {
-        void navigate({
-          to: `/app/recipe-books/$recipeBookId`,
-          params: {
-            recipeBookId: createdRecipeBook.id,
-          },
-        });
-      },
+    onSuccess: (createdRecipeBook) => {
+      void navigate({
+        to: `/app/recipe-books/$recipeBookId`,
+        params: {
+          recipeBookId: createdRecipeBook.id,
+        },
+      });
     },
   });
 
   const recipeBookUpdater = useUpdateRecipeBook({
-    mutationConfig: {
-      onSuccess: (updatedRecipeBook) => {
-        toast.success('Recipe book updated');
+    onSuccess: (updatedRecipeBook) => {
+      toast.success('Recipe book updated');
 
-        void navigate({
-          to: `/app/recipe-books/$recipeBookId`,
-          params: {
-            recipeBookId: updatedRecipeBook.id,
-          },
-        });
-      },
+      void navigate({
+        to: `/app/recipe-books/$recipeBookId`,
+        params: {
+          recipeBookId: updatedRecipeBook.id,
+        },
+      });
     },
   });
 

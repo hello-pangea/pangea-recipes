@@ -1,4 +1,4 @@
-import { getRecipeQueryOptions } from '@repo/features/recipes';
+import { getRecipeQueryOptions } from '@repo/features/recipes/client';
 import { createFileRoute } from '@tanstack/react-router';
 import { EditRecipePage } from '#/features/recipes/edit-recipe/EditRecipePage';
 

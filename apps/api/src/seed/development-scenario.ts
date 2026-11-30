@@ -4,7 +4,7 @@ import {
   developmentPersonas,
   developmentSeedPassword,
 } from '@repo/features/dev';
-import { createRecipe } from '#/features/recipes/recipeRepo.ts';
+import { createRecipe } from '#/features/recipes/create-recipe.ts';
 import { canonicalIngredients } from './canonical-ingredients.ts';
 import { createSeedUser } from './seed-builders.ts';
 import { seedRecipes, type SeedRecipe } from './seed-recipes.ts';
@@ -14,11 +14,16 @@ type Database = typeof prisma;
 export const sharedBookName = 'Weeknight Dinners';
 export const privateBookName = 'Weekend Baking';
 
-async function createSeedRecipes(userId: string, recipes: readonly SeedRecipe[]) {
+async function createSeedRecipes(
+  database: Database,
+  userId: string,
+  recipes: readonly SeedRecipe[],
+) {
   const created = [];
+  const clock = { now: () => new Date() };
 
-  for (const recipe of recipes) {
-    created.push(await createRecipe({ ...recipe, userId }));
+  for (const input of recipes) {
+    created.push(await createRecipe({ clock, database }, { input, userId }));
   }
 
   return created;
@@ -48,8 +53,8 @@ export async function seedDevelopmentScenario(database: Database) {
     password: developmentSeedPassword,
   });
 
-  const averyRecipes = await createSeedRecipes(avery.id, seedRecipes.avery);
-  const blakeRecipes = await createSeedRecipes(blake.id, seedRecipes.blake);
+  const averyRecipes = await createSeedRecipes(database, avery.id, seedRecipes.avery);
+  const blakeRecipes = await createSeedRecipes(database, blake.id, seedRecipes.blake);
 
   const [soup, stirFry, macAndCheese, bread, coffeeCake] = averyRecipes;
 

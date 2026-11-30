@@ -1,4 +1,4 @@
-import { getRecipeQueryOptions } from '@repo/features/recipes';
+import { getRecipeQueryOptions } from '@repo/features/recipes/client';
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { Page } from '#/components/Page';

@@ -1,5 +1,5 @@
 import { prisma } from '@repo/database';
-import { config } from '#/config/config.ts';
+import { config, type Env } from '#/config/config.ts';
 import { createAuth, type Auth } from '#/features/auth/better-auth.ts';
 import { claimRecipeBookInvites } from '#/features/users/claim-recipe-book-invites.ts';
 import { browserService } from '#/integrations/browser.ts';
@@ -8,6 +8,7 @@ import { openAi } from '#/integrations/open-ai.ts';
 import { storage, type Storage } from '#/integrations/storage.ts';
 
 export interface AppServices {
+  appConfig: Env;
   auth: Auth;
   browser: typeof browserService;
   clock: { now(): Date };
@@ -24,6 +25,7 @@ export interface AppServices {
  * `#/server/app-services.ts`, which would make the graph circular.
  */
 export const productionAppServices: AppServices = {
+  appConfig: config,
   auth: createAuth({
     config,
     database: prisma,

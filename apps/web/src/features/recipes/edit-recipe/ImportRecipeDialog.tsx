@@ -8,7 +8,8 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { useImportRecipe, type ImportedRecipe } from '@repo/features/recipe-imports';
+import { useImportRecipe } from '@repo/features/recipe-imports/client';
+import { type ImportedRecipe } from '@repo/features/recipe-imports/contracts';
 import { useEffect, useRef, useState } from 'react';
 
 interface Props {
@@ -20,10 +21,8 @@ interface Props {
 export function ImportRecipeDialog({ open, onClose, onImport }: Props) {
   const [url, setUrl] = useState('');
   const importRecipe = useImportRecipe({
-    mutationConfig: {
-      onSuccess: (res) => {
-        onImport(res.recipe, res.websitePageId);
-      },
+    onSuccess: (res) => {
+      onImport(res.recipe, res.websitePageId);
     },
   });
   const textFieldRef = useRef<null | HTMLInputElement>(null);

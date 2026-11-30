@@ -32,6 +32,8 @@ export function ResetPasswordPage() {
   const { token } = route.useSearch();
   const [showPassword, setShowPassword] = useState(false);
   const resetPassword = useMutation({
+    // Better Auth errors are shown where the mutation is used.
+    meta: { handlesError: true },
     mutationFn: (data: Parameters<typeof authClient.resetPassword>[0]) => {
       return authClient.resetPassword(data, {
         onError: (ctx) => {

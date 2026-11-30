@@ -5,7 +5,6 @@ import {
   type Page,
   type Response,
 } from 'playwright-chromium';
-import { ApiError } from '#/lib/ApiError.ts';
 
 const AD_SERVING_DOMAINS = [
   'doubleclick.net',
@@ -149,12 +148,15 @@ export const shutdownBrowser = async () => {
 const isChallengeResponse = (response: Response | null) =>
   response?.headers()['cf-mitigated'] === 'challenge';
 
-const createPageBlockedError = () =>
-  new ApiError({
-    statusCode: 502,
-    name: 'PageBlocked',
-    message: 'This website blocked the import, so the recipe could not be loaded',
-  });
+/** The site answered with a bot challenge or a refusal instead of the page. */
+export class PageBlockedError extends Error {
+  constructor() {
+    super('The website blocked the browser');
+    this.name = 'PageBlockedError';
+  }
+}
+
+const createPageBlockedError = () => new PageBlockedError();
 
 /**
  * Navigates to a url like `page.goto`, but waits for a bot challenge to pass by itself, and throws

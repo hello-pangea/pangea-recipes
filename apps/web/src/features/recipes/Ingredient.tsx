@@ -1,5 +1,5 @@
 import { Box, Checkbox, Typography } from '@mui/material';
-import { type Recipe } from '@repo/features/recipes';
+import { type Recipe } from '@repo/features/recipes/contracts';
 import { numberToFraction } from '@repo/features/units/contracts';
 import { useState } from 'react';
 

@@ -1,6 +1,6 @@
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import { Box, Card, IconButton, Link as MuiLink, Typography, useMediaQuery } from '@mui/material';
-import { type RecipeProjected } from '@repo/features/recipes';
+import { type RecipeSummary } from '@repo/features/recipes/contracts';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { RouterLink } from '#/components/RouterLink';
@@ -9,7 +9,7 @@ import { RecipeMoreMenu } from '../RecipeMoreMenu';
 import { RecipeDraggable } from './RecipeDraggable';
 
 interface Props {
-  recipe: RecipeProjected;
+  recipe: RecipeSummary;
   onRemoveFromRecipeBook?: () => void;
 }
 

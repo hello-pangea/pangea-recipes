@@ -48,6 +48,8 @@ export function SettingsPage() {
   const { data: user } = useSignedInUser();
   const updateUser = useUpdateUser();
   const verifyEmail = useMutation({
+    // Better Auth errors are shown where the mutation is used.
+    meta: { handlesError: true },
     mutationFn: (data: { email: string; callbackURL: string }) => {
       return authClient.sendVerificationEmail(data, {
         onError: (ctx) => {

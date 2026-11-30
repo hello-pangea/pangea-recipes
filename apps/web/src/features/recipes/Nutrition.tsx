@@ -10,7 +10,7 @@ import {
   type SxProps,
   type Theme,
 } from '@mui/material';
-import type { Recipe } from '@repo/features/recipes';
+import type { Recipe } from '@repo/features/recipes/contracts';
 import { Fragment } from 'react/jsx-runtime';
 import { isSxArray } from '#/utils/isSxArray';
 

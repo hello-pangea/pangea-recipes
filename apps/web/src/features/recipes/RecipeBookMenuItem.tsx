@@ -5,9 +5,9 @@ import { CircularProgress, ListItemIcon, ListItemText, MenuItem } from '@mui/mat
 import {
   useAddRecipeToRecipeBook,
   useRemoveRecipeFromRecipeBook,
-  type RecipeBook,
-} from '@repo/features/recipe-books';
-import { getRecipeQueryOptions } from '@repo/features/recipes';
+} from '@repo/features/recipe-books/client';
+import { type RecipeBook } from '@repo/features/recipe-books/contracts';
+import { getRecipeQueryOptions } from '@repo/features/recipes/client';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
 

@@ -2,7 +2,7 @@ import { Box, Button, Container, Typography } from '@mui/material';
 import {
   listRecipeBookRequestsQueryOptions,
   useRequestAccessToRecipeBook,
-} from '@repo/features/recipe-book-requests';
+} from '@repo/features/recipe-book-requests/client';
 import { useSignedInUser } from '@repo/features/users/client';
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';

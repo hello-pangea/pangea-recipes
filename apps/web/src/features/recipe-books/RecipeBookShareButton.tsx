@@ -15,7 +15,7 @@ import {
   Tooltip,
   useMediaQuery,
 } from '@mui/material';
-import { getRecipeBookQueryOptions } from '@repo/features/recipe-books';
+import { getRecipeBookQueryOptions } from '@repo/features/recipe-books/client';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';

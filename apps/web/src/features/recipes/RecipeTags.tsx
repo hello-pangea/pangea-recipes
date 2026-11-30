@@ -14,12 +14,12 @@ import {
   type SxProps,
   type Theme,
 } from '@mui/material';
-import type { Tag } from '@repo/features';
 import {
   getRecipeQueryOptions,
-  getUsedRecipeTagsQueryOptions,
+  listUsedRecipeTagsQueryOptions,
   useUpdateRecipe,
-} from '@repo/features/recipes';
+} from '@repo/features/recipes/client';
+import type { Tag } from '@repo/features/recipes/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 import { isSxArray } from '#/utils/isSxArray';
@@ -39,7 +39,7 @@ export function RecipeTags({ recipeId, readOnly, sx = [] }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const updateRecipe = useUpdateRecipe();
   const { data: usedTags } = useQuery({
-    ...getUsedRecipeTagsQueryOptions({
+    ...listUsedRecipeTagsQueryOptions({
       userId: userId ?? '',
     }),
     enabled: !!userId,

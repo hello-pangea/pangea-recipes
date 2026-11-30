@@ -22,7 +22,7 @@ import {
   useMediaQuery,
 } from '@mui/material';
 import { getPublicProfileQueryOptions } from '@repo/features/profiles/client';
-import { getRecipeQueryOptions } from '@repo/features/recipes';
+import { getRecipeQueryOptions } from '@repo/features/recipes/client';
 import { stepDownSnapped, stepUpSnapped } from '@repo/features/units/contracts';
 import { useSignedInUser } from '@repo/features/users/client';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';

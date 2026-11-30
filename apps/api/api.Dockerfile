@@ -95,6 +95,12 @@ RUN rm -rf node_modules apps/*/node_modules packages/*/node_modules
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
 	pnpm install --prod --frozen-lockfile --ignore-scripts --store-dir=/pnpm-store
 
+# The API executes TypeScript directly, so validate the installed production
+# graph instead of relying on frontend tree shaking, then import every route
+# module against it.
+RUN pnpm --filter api run check:runtime-dependencies \
+	&& pnpm --filter api run smoke:routes
+
 # ---
 # Run the app (yippee!)
 # ---

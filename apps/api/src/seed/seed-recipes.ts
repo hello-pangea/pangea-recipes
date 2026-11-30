@@ -1,7 +1,6 @@
-import type { createRecipeContract } from '@repo/features/recipes';
-import type { z } from 'zod';
+import type { CreateRecipeBody } from '@repo/features/recipes/contracts';
 
-export type SeedRecipe = z.infer<typeof createRecipeContract.body>;
+export type SeedRecipe = CreateRecipeBody;
 
 const minutes = (count: number) => count * 60;
 

@@ -1,8 +1,9 @@
-import { updateApiOptions as updateLegacyApiOptions } from '@repo/features';
 import { updateApiOptions } from '@repo/features/client';
-import { QueryClient } from '@tanstack/react-query';
+import { ApiRequestCancelledError, getUserFacingErrorMessage } from '@repo/features/client';
+import { MutationCache, QueryClient } from '@tanstack/react-query';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
+import { toast } from 'sonner';
 import { NotFoundPage } from './components/NotFoundPage';
 import { config } from './config/config';
 import { createQueryRetryOptions } from './lib/query-retry';
@@ -32,10 +33,17 @@ export function getRouter() {
   } satisfies Parameters<typeof updateApiOptions>[0];
 
   updateApiOptions(apiOptions);
-  // Transitional: features not yet on @repo/features/<feature>/client use the legacy instance.
-  updateLegacyApiOptions(apiOptions);
 
   const queryClient = new QueryClient({
+    // Every failed mutation is visible: a typed feature problem shows its own copy,
+    // anything else a generic message. A mutation that renders its own error sets
+    // `meta: { handlesError: true }`.
+    mutationCache: new MutationCache({
+      onError: (error, _variables, _context, mutation) => {
+        if (mutation.meta?.['handlesError'] || error instanceof ApiRequestCancelledError) return;
+        toast.error(getUserFacingErrorMessage(error));
+      },
+    }),
     defaultOptions: createQueryRetryOptions(isBrowser),
   });
 

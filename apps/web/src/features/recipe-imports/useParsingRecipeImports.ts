@@ -1,4 +1,4 @@
-import { listRecipeImportsQueryOptions } from '@repo/features/recipe-imports';
+import { listRecipeImportsQueryOptions } from '@repo/features/recipe-imports/client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useSignedInUserId } from '../auth/useSignedInUserId';

@@ -10,8 +10,8 @@
   ],
   "scripts": {
     "build": "turbo run build",
-    "check": "pnpm format:check && pnpm lint && pnpm test",
-    "check:api-runtime": "pnpm --filter api run smoke:routes",
+    "check": "pnpm format:check && pnpm lint && pnpm check:api-runtime && pnpm test",
+    "check:api-runtime": "pnpm --filter api run check:runtime-dependencies && pnpm --filter api run smoke:routes",
     "check:all": "pnpm format:check && pnpm lint && pnpm build && pnpm check:api-runtime && pnpm test:coverage && pnpm test:integration:coverage && pnpm test:e2e",
     "clean": "turbo run clean",
     "clean:all": "pnpm clean && rm -rf node_modules apps/*/node_modules packages/*/node_modules tools/*/node_modules",
