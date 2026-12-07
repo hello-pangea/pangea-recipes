@@ -39,7 +39,7 @@
     "@tanstack/eslint-plugin-router": "^1.162.0",
     "eslint-plugin-turbo": "^2.11.13",
     "oxc-transform-react": "^0.158.0",
-    "oxfmt": "^0.80.0",
+    "oxfmt": "^0.81.0",
     "oxlint": "^1.95.0",
     "oxlint-tsgolint": "^7.0.2009",
     "turbo": "^2.11.13"
