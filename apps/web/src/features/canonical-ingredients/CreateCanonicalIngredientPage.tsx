@@ -30,7 +30,7 @@ const formSchema = z.object({
     .nullable(),
   aliases: z.array(
     z.object({
-      name: z.string().min(1, { message: 'Alias cannot be empty' }),
+      name: z.string().min(1, { error: 'Alias cannot be empty' }),
     }),
   ),
 });

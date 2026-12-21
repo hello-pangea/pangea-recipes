@@ -4,7 +4,7 @@ import { minutesToSecondsSchema } from '#/utils/zod/minutesToSecondsSchema';
 import { positiveNumberOrNullSchema } from '#/utils/zod/positiveNumberOrNullSchema';
 
 export const recipeFormSchema = z.object({
-  recipeName: z.string().min(1, { message: 'Recipe name is required' }),
+  recipeName: z.string().min(1, { error: 'Recipe name is required' }),
   description: z.string().nullable(),
   prepTime: minutesToSecondsSchema,
   cookTime: minutesToSecondsSchema,
@@ -28,7 +28,7 @@ export const recipeFormSchema = z.object({
       name: z.string().nullable(),
       ingredients: z.array(
         z.object({
-          name: z.string().min(1, { message: 'Ingredient name is required' }),
+          name: z.string().min(1, { error: 'Ingredient name is required' }),
           unit: z.string().nullable(),
           quantity: positiveNumberOrNullSchema,
           notes: z.string().nullable(),

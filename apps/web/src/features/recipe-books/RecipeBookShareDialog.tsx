@@ -206,7 +206,7 @@ export function RecipeBookShareDialog({ recipeBookId, open, onClose }: Props) {
                 <TextField
                   {...params}
                   variant="outlined"
-                  placeholder={invites.length <= 0 ? 'Add by email or name' : undefined}
+                  placeholder={invites.length === 0 ? 'Add by email or name' : undefined}
                 />
               )}
               filterOptions={(options, params) => {
@@ -245,7 +245,7 @@ export function RecipeBookShareDialog({ recipeBookId, open, onClose }: Props) {
               </FormControl>
             )}
           </Stack>
-          {invites.length <= 0 && (
+          {invites.length === 0 && (
             <Box sx={{ mt: 4 }}>
               <Typography variant="h3" sx={{ mb: 2 }}>
                 People with access

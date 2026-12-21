@@ -2,6 +2,6 @@
   "name": "@repo/docker-toolchain",
   "private": true,
   "devDependencies": {
-    "turbo": "^2.11.13"
+    "turbo": "^2.11.17"
   }
 }

@@ -2,7 +2,7 @@
 
 ## Workspace
 
-- Use pnpm `12.23.0`; pnpm installs the project's Node `^26.13.1` runtime as declared in `package.json`. Run commands from the repository root unless a command is explicitly filtered.
+- Use pnpm `12.30.1`; pnpm installs the project's Node `^26.15.1` runtime as declared in `package.json`. Run commands from the repository root unless a command is explicitly filtered.
 - This is a pnpm/Turborepo monorepo. Use `workspace:*` dependencies and package aliases instead of relative imports across workspaces.
 - Install with `pnpm install`. Use `pnpm dev:setup` for initial database setup or `pnpm dev` when the database is already ready.
 - Environment files are local and gitignored. Copy each workspace's `.env.example`; the defaults work against the Docker Compose database. Outside production only `PG_DATABASE_URL` and `BETTER_AUTH_SECRET` are required, and each provider (R2, OpenAI, Resend, Sentry, Google, Facebook) is optional as a whole group. Never commit secrets.

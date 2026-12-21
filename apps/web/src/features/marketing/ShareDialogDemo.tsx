@@ -80,7 +80,7 @@ export function ShareDialogDemo() {
           <TextField
             {...params}
             variant="outlined"
-            placeholder={invites.length <= 0 ? 'Add by email or name' : undefined}
+            placeholder={invites.length === 0 ? 'Add by email or name' : undefined}
           />
         )}
         sx={{ mb: 4 }}

@@ -22,7 +22,7 @@ import { useSignIn } from './useSignIn';
 
 const formSchema = z.object({
   email: z.email(),
-  password: z.string().min(8, { message: 'Password must be at least 8 characters long' }),
+  password: z.string().min(8, { error: 'Password must be at least 8 characters long' }),
 });
 
 export function SignInPage() {

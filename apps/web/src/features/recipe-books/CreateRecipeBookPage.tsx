@@ -26,7 +26,7 @@ import { useAppForm } from '#/hooks/form';
 import { focusNextInput } from '#/utils/focusNextInput';
 
 const formSchema = z.object({
-  recipeBookName: z.string().min(1, { message: 'Name is required' }),
+  recipeBookName: z.string().min(1, { error: 'Name is required' }),
   description: z
     .string()
     .nullable()

@@ -21,8 +21,8 @@ import { authClient } from './authClient';
 const formSchema = z.object({
   newPassword: z
     .string()
-    .min(8, { message: 'Password must be at least 8 characters long' })
-    .max(128, { message: 'Password must be at most 128 characters long' }),
+    .min(8, { error: 'Password must be at least 8 characters long' })
+    .max(128, { error: 'Password must be at most 128 characters long' }),
 });
 
 const route = getRouteApi('/reset-password');

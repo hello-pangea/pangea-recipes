@@ -2,7 +2,7 @@
 # https://github.com/vercel/turbo/blob/main/examples/with-docker/apps/api/Dockerfile
 
 # Pin the multi-platform index digest so amd64 and arm64 use the same reviewed release.
-FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS base
+FROM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS base
 
 ARG TARGETARCH
 
@@ -20,8 +20,8 @@ RUN apt-get update \
 # hashes from the pnpm GitHub release assets when packageManager changes.
 RUN set -eu; \
 	case "$TARGETARCH" in \
-		amd64) pnpm_arch=x64; pnpm_sha256=b515e29f2ac1adc0fbe63173414a6682827baff24f17e7ad3476821bdef236ac ;; \
-		arm64) pnpm_arch=arm64; pnpm_sha256=dd03f7616625ff8f13d952f641f0864a2300d73d0a751a682737615bd9f9a7a2 ;; \
+		amd64) pnpm_arch=x64; pnpm_sha256=49bb526fbc273538be733746d044ac016f20b12c74bf57dd35f5296c433ca2c2 ;; \
+		arm64) pnpm_arch=arm64; pnpm_sha256=678a1e17b3c7e2c47222b6b0c64e461bac9aa5a392c093fe86842591a9c48322 ;; \
 		*) echo "Unsupported pnpm architecture: $TARGETARCH" >&2; exit 1 ;; \
 	esac; \
 	pnpm_version="$(node -p "require('./package.json').packageManager.split('@')[1]")"; \
@@ -104,7 +104,7 @@ RUN pnpm --filter api run check:runtime-dependencies \
 # ---
 # Run the app (yippee!)
 # ---
-FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS runner
+FROM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS runner
 
 WORKDIR /app
 
